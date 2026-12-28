@@ -81,6 +81,9 @@ let skew=0,skewOn=false,tick;
 const now=()=>Date.now()+skew;
 const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const toVote=()=>D.set(R(`rooms/${code}/state/phase`),'vote');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const teamsNow=()=>(room.state?.teams||[]).map(t=>({id:t[0],m:t.filter(u=>room.players?.[u])})).filter(t=>t.m.length);
+const tn=t=>t.m.map(nm).join(' & ');
 function runTimer(){
   clearInterval(tick);
   const st=room.state;if(st?.phase!=='play'||!st.end)return;
@@ -100,47 +103,62 @@ function draw(){
     h+=`<p>${T('ابعت الكود لصحابك','Share this code')}</p><div class="card">${p.map(u=>`<div>${nm(u)}${u===room.host?' 👑':''}</div>`).join('')}</div>`;
     h+=`<p>👥 ${esc(DATA.T(lang,'Players')||'Players')}: ${p.length}/${st.max||12}</p>`;
     if(isHost()){const max=Math.max(1,Math.floor(p.length/3));
+      const pairs=st.mode==='pairs'&&p.length>=6;
+      h+=`<select id="mode"><option value="solo">👤 ${Q('فردي','Solo')}</option><option value="pairs" ${pairs?'selected':''} ${p.length<6?'disabled':''}>👥 ${Q('تيم (اتنين مع بعض)','Pairs')}${p.length<6?' (6+)':''}</option></select>`;
       h+=`<select id="max">${[6,8,10,12,15,20,25,30].map(x=>`<option value="${x}" ${x===(st.max||12)?'selected':''} ${x<p.length?'disabled':''}>👥 ${x}</option>`).join('')}</select><select id="cat">${WL.ar.map((_,i)=>`<option value="${i}">${esc(cat(i))}</option>`).join('')}</select>
-      <select id="ns">${Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} 🕵️</option>`).join('')}</select>
+      <select id="ns" ${pairs?'hidden':''}>${Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} 🕵️</option>`).join('')}</select>
       <button id="start" ${p.length<3?'disabled':''}>${p.length<3?T('محتاجين 3 على الأقل','Need 3 players'):T('ابدأ','Start Game')}</button>`}
     else h+=`<p>${T('مستنيين صاحب الأوضة يبدأ','Waiting for the host')}</p>`;
   }else if(!role||!p.includes(uid)){h+=`<p>${T('الجولة شغالة، استنى اللي بعدها','Round in progress, wait for the next one')}</p>`}
   else if(st.phase!=='result'){
-    h+=`<div class="card"><p>${esc(cat(st.cat))}</p><div class="big">${role.spy?'🕵️ '+(DATA.T(lang,'You are a SPY')||'SPY'):esc(wd(st.cat,role.w))}</div></div>`;
+    h+=`<div class="card"><p>${esc(cat(st.cat))}</p><div class="big">${role.spy?'🕵️ '+(DATA.T(lang,'You are a SPY')||'SPY'):esc(wd(st.cat,role.w))}</div>${st.mode==='pairs'?`<p>🤝 ${Q('شريكك','Your partner')}: <b>${teamsNow().find(t=>t.m.includes(uid))?.m.filter(u=>u!==uid).map(nm).join(' & ')||'—'}</b></p>`:''}</div>`;
     if(st.phase==='play'){
       const order=(st.order||[]).filter(u=>p.includes(u)),n=order.length,q=Math.min(st.q||0,n-1),last=q>=n-1;
       const who=u=>`<div class="who">${AV[p.indexOf(u)%AV.length]} ${nm(u)}</div>`;
       h+=`<h2>${Q('وقت الأسئلة','Question Time')}</h2><div class="tm" id="tm" dir="ltr">⏱️ ${clock(st.end-now())}</div>`;
       if(n>1)h+=`<div class="card">${who(order[q])}<p>${Q('يسأل','asks')}</p>${who(order[(q+1)%n])}<p>${Q('سؤال واحد عن الكلمة.','one question about the word.')}</p></div><p>${Q('سؤال','Question')} <bdi>${q+1} / ${n}</bdi></p>`;
       if(isHost())h+=`<button id="next">${last?T('ابدأ التصويت','Start voting'):Q('السؤال اللي بعده','Next question')}</button><button class="sos" id="vote">🚨 ${Q('تصويت طارئ','Emergency vote')}</button>`;}
+    else if(st.mode==='pairs'){const v=room.votes||{},ts=teamsNow(),mine=ts.find(t=>t.m.includes(uid)),cap=mine?.m[0];
+      h+=`<p>${T('مين الجاسوس؟','Who is the spy?')} (${ts.filter(t=>v[t.m[0]]).length}/${ts.length})</p>`;
+      if(cap===uid)h+=`<p>${Q('اتفقوا الأول، انت اللي بتصوّت عن التيم','Agree first. You vote for your team.')}</p>`+ts.filter(t=>t!==mine).map(t=>`<button class="${v[uid]===t.id?'':'alt'}" data-v="${esc(t.id)}">${tn(t)}</button>`).join('');
+      else h+=`<div class="card">${Q('اتفق مع شريكك، وهو اللي هيصوّت','Agree with your partner, who casts the vote')}: <b>${cap?nm(cap):''}</b></div>`;
+      if(isHost())h+=`<button id="end">${T('اكشف النتيجة','Reveal result')}</button>`}
     else{const v=room.votes||{};
       h+=`<p>${T('مين الجاسوس؟','Who is the spy?')} (${Object.keys(v).length}/${p.length})</p>`+p.filter(u=>u!==uid).map(u=>`<button class="${v[uid]===u?'':'alt'}" data-v="${esc(u)}">${nm(u)}</button>`).join('');
       if(isHost())h+=`<button id="end">${T('اكشف النتيجة','Reveal result')}</button>`}
   }else{
     const c={};Object.values(room.votes||{}).forEach(u=>c[u]=(c[u]||0)+1);
     h+=`<div class="card"><p>${T('الكلمة كانت','The word was')}</p><div class="big">${esc(wd(st.cat,st.w))}</div>
-    ${st.spies.map(u=>`<h2>🕵️ ${nm(u)}</h2>`).join('')}<hr>${p.map(u=>`<div>${nm(u)}: ${c[u]||0} 🗳️</div>`).join('')}</div>`;
+    ${st.spies.map(u=>`<h2>🕵️ ${nm(u)}</h2>`).join('')}<hr>${st.mode==='pairs'?teamsNow().map(t=>`<div>${tn(t)}: ${c[t.id]||0} 🗳️</div>`).join(''):p.map(u=>`<div>${nm(u)}: ${c[u]||0} 🗳️</div>`).join('')}</div>`;
     if(isHost())h+=`<button id="again">${T('جولة جديدة','Play another round')}</button>`;
   }
   app.innerHTML=h+`<button class="alt" id="leave">${T('اخرج','Leave')}</button>`;
   on('leave',leave);on('start',start);
-  const mx=document.getElementById('max');if(mx)mx.onchange=()=>D.set(R(`rooms/${code}/state`),{phase:'lobby',max:+mx.value}).catch(fail);
+  const mx=document.getElementById('max');if(mx)mx.onchange=()=>D.set(R(`rooms/${code}/state`),{phase:'lobby',max:+mx.value,mode:st.mode||'solo'}).catch(fail);
+  const md=document.getElementById('mode');if(md)md.onchange=()=>D.set(R(`rooms/${code}/state`),{phase:'lobby',max:st.max||12,mode:md.value}).catch(fail);
   on('vote',toVote);
   on('next',()=>{const n=(st.order||[]).filter(u=>p.includes(u)).length,q=st.q||0;
     return q>=n-1?toVote():D.set(R(`rooms/${code}/state/q`),q+1)});
   runTimer();
   on('end',async()=>{const s=(await D.get(R('secret/'+code))).val();await D.update(R(`rooms/${code}/state`),{phase:'result',w:s.w,spies:s.spies})});
-  on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby',max:room.state?.max||12}})});
+  on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby',max:room.state?.max||12,mode:room.state?.mode||'solo'}})});
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>D.set(R(`rooms/${code}/votes/${uid}`),b.dataset.v).catch(fail));
 }
 async function start(){
   const list=k=>Array.isArray(k)?k:k.split(',');
   const i=+document.getElementById('cat').value,n=+document.getElementById('ns').value,p=ids();
   const w=Math.random()*list(WL.ar[i]).length|0;
-  const spies=[...p].sort(()=>Math.random()-.5).slice(0,n);
+  const mode=room.state?.mode==='pairs'&&p.length>=6?'pairs':'solo';
+  let teams=null,spies,order=shuffle(p);
+  if(mode==='pairs'){
+    const s=shuffle(p);teams=[];for(let j=0;j+1<s.length;j+=2)teams.push([s[j],s[j+1]]);
+    if(s.length%2)teams[1].push(s[s.length-1]);
+    spies=teams[Math.random()*teams.length|0];
+    order=[0,1,2].flatMap(k=>teams.map(t=>t[k]).filter(Boolean));
+  }else spies=shuffle(p).slice(0,n);
   const roles={};p.forEach(u=>roles[u]=spies.includes(u)?{spy:true}:{spy:false,w});
   await D.set(R('secret/'+code),{w,spies});
   await D.set(R('roles/'+code),roles);
-  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i,max:room.state?.max||12,q:0,order:[...p].sort(()=>Math.random()-.5),end:now()+180000}});
+  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i,max:room.state?.max||12,q:0,order,mode,teams,end:now()+180000}});
 }
 </script></body></html>
