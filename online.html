@@ -57,7 +57,7 @@ function home(msg=''){
   on('join',async()=>{const n=name(),c=document.getElementById('c').value.trim().toUpperCase();if(!n||!/^[A-Z0-9]{5}$/.test(c))return;
     const s=(await D.get(R('rooms/'+c))).val();
     if(!s?.host)return home(T('الكود ده مش موجود','Room not found'));
-    if(Object.keys(s.players||{}).length>=12&&!s.players[uid])return home(T('الأوضة مليانة','Room is full'));
+    if(Object.keys(s.players||{}).length>=(s.state?.max||12)&&!s.players?.[uid])return home(T('الأوضة مليانة','Room is full'));
     await enter(c,n)});
 }
 async function enter(c,n){code=c;sessionStorage.setItem('code',c);await D.set(R(`rooms/${c}/players/${uid}`),{name:n});watch()}
@@ -75,8 +75,9 @@ function draw(){
   const wd=(c,w)=>list(lang==='en'?Object.values(WORDS)[c]:WL[lang][c])[w];
   if(st.phase==='lobby'){
     h+=`<p>${T('ابعت الكود لصحابك','Share this code')}</p><div class="card">${p.map(u=>`<div>${nm(u)}${u===room.host?' 👑':''}</div>`).join('')}</div>`;
+    h+=`<p>👥 ${esc(DATA.T(lang,'Players')||'Players')}: ${p.length}/${st.max||12}</p>`;
     if(isHost()){const max=Math.max(1,Math.floor(p.length/3));
-      h+=`<select id="cat">${WL.ar.map((_,i)=>`<option value="${i}">${esc(cat(i))}</option>`).join('')}</select>
+      h+=`<select id="max">${[6,8,10,12,15,20,25,30].map(x=>`<option value="${x}" ${x===(st.max||12)?'selected':''} ${x<p.length?'disabled':''}>👥 ${x}</option>`).join('')}</select><select id="cat">${WL.ar.map((_,i)=>`<option value="${i}">${esc(cat(i))}</option>`).join('')}</select>
       <select id="ns">${Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} 🕵️</option>`).join('')}</select>
       <button id="start" ${p.length<3?'disabled':''}>${p.length<3?T('محتاجين 3 على الأقل','Need 3 players'):T('ابدأ','Start Game')}</button>`}
     else h+=`<p>${T('مستنيين صاحب الأوضة يبدأ','Waiting for the host')}</p>`;
@@ -96,9 +97,10 @@ function draw(){
   }
   app.innerHTML=h+`<button class="alt" id="leave">${T('اخرج','Leave')}</button>`;
   on('leave',leave);on('start',start);
+  const mx=document.getElementById('max');if(mx)mx.onchange=()=>D.set(R(`rooms/${code}/state`),{phase:'lobby',max:+mx.value}).catch(fail);
   on('vote',()=>D.set(R(`rooms/${code}/state/phase`),'vote'));
   on('end',async()=>{const s=(await D.get(R('secret/'+code))).val();await D.update(R(`rooms/${code}/state`),{phase:'result',w:s.w,spies:s.spies})});
-  on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby'}})});
+  on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby',max:room.state?.max||12}})});
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>D.set(R(`rooms/${code}/votes/${uid}`),b.dataset.v).catch(fail));
 }
 async function start(){
@@ -109,6 +111,6 @@ async function start(){
   const roles={};p.forEach(u=>roles[u]=spies.includes(u)?{spy:true}:{spy:false,w});
   await D.set(R('secret/'+code),{w,spies});
   await D.set(R('roles/'+code),roles);
-  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i}});
+  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i,max:room.state?.max||12}});
 }
 </script></body></html>
