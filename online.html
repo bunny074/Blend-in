@@ -2,19 +2,21 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blend In Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#3b1d8f;color:#fff;text-align:center}
-main{max-width:440px;margin:auto;padding:16px}
-.card{background:#fff;color:#2b1d5c;border-radius:20px;padding:14px;margin:12px 0}
-button,input,select{font:inherit;width:100%;box-sizing:border-box;border-radius:999px;border:0;padding:13px;margin:6px 0;text-align:center}
-button{background:#ffe36e;color:#2b1d5c;font-weight:800}
-.alt{background:#e0d3ff}.big{font-size:34px;font-weight:800;margin:8px}
-a{color:#ffe36e}
-body.q{background:linear-gradient(165deg,#ffe36e,#ff9dbb 45%,#8fd3ff);color:#2b1d5c;min-height:100vh}
+body{margin:0;min-height:100vh;font:500 17px/1.45 'Bricolage Grotesque',system-ui,sans-serif;background:linear-gradient(160deg,#ffe36e 0,#ff9fc6 45%,#8fd3ff 100%) fixed;color:#2b1d5c;text-align:center}
+main{max-width:440px;margin:auto;padding:22px 16px 40px}
+h1{font-size:40px;font-weight:800;margin:8px 0}
+.card{background:#fff;border:3px solid #fff;border-radius:28px;padding:22px 16px;margin:14px 0;box-shadow:0 10px 30px #5b2a8630}
+button,input,select{font:inherit;width:100%;box-sizing:border-box;border-radius:999px;border:2px solid #fff;padding:13px;margin:6px 0;text-align:center}
+input,select{background:#f6f1ff;border-color:#e0d3ff;color:#2b1d5c}
+button{background:linear-gradient(90deg,#ff5ea8,#ff8a3d);color:#2b0a20;font-weight:800;box-shadow:0 6px 0 #c2366f}
+button.alt,button.sos{background:#fff;color:#4b2bb5;box-shadow:0 5px 0 #c9b6ff}
+button:disabled{opacity:.55}
+.big{font-size:34px;font-weight:800;color:#7c4dff;margin:8px}
 .tm{display:inline-block;background:#fff;border-radius:999px;padding:8px 28px;font-size:30px;font-weight:800}
 .who{font-size:34px;font-weight:800;color:#7c4dff;margin:8px}
-.go{background:linear-gradient(90deg,#ff5fa8,#ff8a3d);box-shadow:0 6px 0 #c2356f}
-.sos{background:#fff;box-shadow:0 6px 0 #c9b6ff}
+a{color:#2b1d5c;font-weight:800}
 </style></head><body><main id="app">…</main>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -71,7 +73,7 @@ function watch(){
   off=[D.onValue(R('rooms/'+code),s=>{room=s.val()||{};draw()},fail),
        D.onValue(R(`roles/${code}/${uid}`),s=>{role=s.val();draw()},fail)];
 }
-async function leave(){off.forEach(f=>f());clearInterval(tick);document.body.classList.remove('q');await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;home()}
+async function leave(){off.forEach(f=>f());clearInterval(tick);await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;home()}
 
 const AV=['🦊','🐼','🐸','🦁','🐵','🐯','🐨','🐰','🐻','🐷','🐮','🐙'];
 const Q=(a,e)=>lang==='ar'?a:T(a,e);
@@ -110,7 +112,7 @@ function draw(){
       const who=u=>`<div class="who">${AV[p.indexOf(u)%AV.length]} ${nm(u)}</div>`;
       h+=`<h2>${Q('وقت الأسئلة','Question Time')}</h2><div class="tm" id="tm" dir="ltr">⏱️ ${clock(st.end-now())}</div>`;
       if(n>1)h+=`<div class="card">${who(order[q])}<p>${Q('يسأل','asks')}</p>${who(order[(q+1)%n])}<p>${Q('سؤال واحد عن الكلمة.','one question about the word.')}</p></div><p>${Q('سؤال','Question')} <bdi>${q+1} / ${n}</bdi></p>`;
-      if(isHost())h+=`<button class="go" id="next">${last?T('ابدأ التصويت','Start voting'):Q('السؤال اللي بعده','Next question')}</button><button class="sos" id="vote">🚨 ${Q('تصويت طارئ','Emergency vote')}</button>`;}
+      if(isHost())h+=`<button id="next">${last?T('ابدأ التصويت','Start voting'):Q('السؤال اللي بعده','Next question')}</button><button class="sos" id="vote">🚨 ${Q('تصويت طارئ','Emergency vote')}</button>`;}
     else{const v=room.votes||{};
       h+=`<p>${T('مين الجاسوس؟','Who is the spy?')} (${Object.keys(v).length}/${p.length})</p>`+p.filter(u=>u!==uid).map(u=>`<button class="${v[uid]===u?'':'alt'}" data-v="${esc(u)}">${nm(u)}</button>`).join('');
       if(isHost())h+=`<button id="end">${T('اكشف النتيجة','Reveal result')}</button>`}
@@ -126,7 +128,6 @@ function draw(){
   on('vote',toVote);
   on('next',()=>{const n=(st.order||[]).filter(u=>p.includes(u)).length,q=st.q||0;
     return q>=n-1?toVote():D.set(R(`rooms/${code}/state/q`),q+1)});
-  document.body.classList.toggle('q',st.phase==='play');
   runTimer();
   on('end',async()=>{const s=(await D.get(R('secret/'+code))).val();await D.update(R(`rooms/${code}/state`),{phase:'result',w:s.w,spies:s.spies})});
   on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby',max:room.state?.max||12}})});
