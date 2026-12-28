@@ -192,6 +192,10 @@ const listOf=c=>(S.lang==='en'?WORDS[c]:WL[S.lang][Object.keys(WORDS).indexOf(c)
 const cname=c=>c===MINE?t('My List'):t(c);
 const pname=i=>S.players[i].trim()||t('Player')+' '+(i+1);
 const arrow=f=>(S.lang==='ar')!==f?'←':'➜';
+const ANIMALS=['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐻\u200d❄️', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🙈', '🙉', '🙊', '🐒', '🦍', '🦧', '🐕', '🦮', '🐕\u200d🦺', '🐩', '🐺', '🦝', '🐈', '🐈\u200d⬛', '🐅', '🐆', '🐴', '🫎', '🫏', '🐎', '🦄', '🦓', '🦌', '🦬', '🐂', '🐃', '🐄', '🐖', '🐗', '🐏', '🐑', '🐐', '🐪', '🐫', '🦙', '🦒', '🐘', '🦣', '🦏', '🦛', '🐁', '🐀', '🐇', '🐿️', '🦫', '🦔', '🦇', '🦥', '🦦', '🦨', '🦘', '🦡', '🦃', '🐔', '🐓', '🐣', '🐤', '🐥', '🐦', '🐧', '🕊️', '🦅', '🦆', '🦢', '🪿', '🦉', '🦤', '🦩', '🦚', '🦜', '🐦\u200d⬛', '🐊', '🐢', '🦎', '🐍', '🐲', '🐉', '🦕', '🦖', '🐳', '🐋', '🐬', '🦭', '🐟', '🐠', '🐡', '🦈', '🐙', '🐚', '🪸', '🪼', '🦀', '🦞', '🦐', '🦑', '🦪', '🐌', '🦋', '🐛', '🐜', '🐝', '🪲', '🐞', '🦗', '🪳', '🕷️', '🦂', '🦟', '🪰', '🪱'];
+function picker(i){const d=document.createElement('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+const taken=S.av.slice(0,S.players.length);d.innerHTML=`<div style="background:#fff;color:#2b1d5c;width:100%;max-width:480px;max-height:75vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px"><h2 style="margin:0 0 10px">${S.lang==='ar'?'اختار حيوانك':'Pick your animal'}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px">${ANIMALS.map(a=>{const used=a!==S.av[i]&&taken.includes(a);return `<button type="button" data-e="${a}" ${used?'disabled':''} style="font-size:28px;padding:6px 0;margin:0;width:100%;border-radius:14px;border:3px solid ${a===S.av[i]?'#2b1d5c':'transparent'};background:#f1eefc;opacity:${used?.3:1}">${a}</button>`}).join('')}</div><button type="button" data-x style="margin-top:12px;width:100%">${S.lang==='ar'?'إغلاق':'Close'}</button></div>`;
+d.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==d)return;const a=b?.dataset.e;if(a){const j=S.av.indexOf(a);if(j>=0)S.av[j]=S.av[i];S.av[i]=a;save();tone(700,.08);draw()}d.remove()};document.body.appendChild(d)}
 let S={v:2,lang:'en',screen:'setup',players:['','','',''],av:AV.slice(0,12),cat:'Random',scores:[],nSpies:1,mins:3,custom:'',muted:false};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -215,7 +219,67 @@ const roundOver=()=>{const sp=activeU().filter(u=>spyU().includes(u)).length;ret
 const maxSpies=()=>Math.floor(S.players.length/3)||1;
 const spyCount=()=>Math.min(S.nSpies,maxSpies());
 const myWords=()=>[...new Set(S.custom.split(/[\n,،、]+/).map(w=>w.trim()).filter(Boolean))];
-const save=()=>{try{localStorage.setItem('spyPrefs',JSON.stringify({players:S.players,av:S.av,nSpies:S.nSpies,mins:S.mins,custom:S.custom,muted:S.muted,lang:S.lang,mode:S.mode}))}catch(e){}};
+const RL={
+witness:['👀','الشاهد','Witness','بيعرف لاعب واحد بريء.','Knows one innocent player.'],
+oracle:['🔮','العرّاف','Oracle','بيشوف اسمين، واحد منهم بس جاسوس.','Sees two names; exactly one is a spy.'],
+neighbor:['🏠','الجار','Neighbor','بيعرف اللي بعده في القايمة جاسوس ولا لأ.','Knows if the next player on the list is a spy.'],
+reporter:['📰','الصحفي','Reporter','بيعرف لاعب واحد وشخصيته الخاصة.','Learns one player and their special role.'],
+judge:['⚖️','القاضي','Judge','لو صوّت على جاسوس ياخد 100 زيادة.','+100 extra for voting for a spy.'],
+gambler:['🎲','المقامر','Gambler','لو صوّت صح ياخد 200 زيادة، ولو غلط يخسر 100.','+200 extra for a correct vote, -100 for a wrong one.'],
+lawyer:['💼','المحامي','Lawyer','ليه موكّل بريء، لو الموكّل ماخرجش ومحدش صوّت عليه ياخد 100.','+100 if your innocent client is not ejected and gets no votes.'],
+ninja:['🥷','النينجا','Ninja','لو محدش صوّت عليه ولا خرج ياخد 100.','+100 if you are not ejected and get no votes.'],
+trouble:['😈','المشاغب','Troublemaker','لو اتصوّت عليه من غير ما يبقى أعلى واحد ياخد 100.','+100 if you get votes but not the most, and stay in.'],
+knight:['🛡️','الفارس','Knight','أول تصويت طارئ يطرده مش هيخرجه.','Survives the first emergency ejection.']};
+const OLD={doc:['🩺','الطبيب','Doctor','يحمي لاعب من الطرد مرة واحدة.','Protects one player from ejection, once.'],
+scout:['🔍','الكشّاف','Scout','يفحص لاعب واحد ويعرف هو جاسوس ولا لأ.','Checks whether one player is a spy.'],
+mayor:['👑','العمدة','Mayor','صوته النهائي بصوتين.','Final vote counts twice.'],
+jester:['🤡','المهرّج','Jester','لو خرج أو خد أكتر أصوات ياخد 100.','+100 if ejected or most voted.']};
+const ALL={...OLD,...RL};
+function deal(civ,spies,all){
+  const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const n=civ.length,k=Math.min(14,Math.max(1,Math.min(n-1,Math.round(n*2/3)))),ids=mix(Object.keys(ALL)).slice(0,k),ps=mix(civ),m={};
+  ids.forEach((r,i)=>m[ps[i]]={r});
+  Object.entries(m).forEach(([key,x])=>{const me=all.find(p=>String(p)===key),good=mix(civ.filter(p=>p!==me));
+    if(x.r==='witness'||x.r==='lawyer')x.t=good.slice(0,1);
+    if(x.r==='oracle')x.t=mix([mix(spies)[0],good[0]]);
+    if(x.r==='neighbor'){const q=all[(all.indexOf(me)+1)%all.length];x.t=[q];x.y=spies.includes(q)}
+    if(x.r==='reporter'){const q=mix(Object.keys(m).filter(o=>o!==key))[0];if(q!==undefined){x.t=[all.find(p=>String(p)===q)];x.o=m[q].r}}});
+  return m;
+}
+function roleCard(x,nm,ar){
+  const d=RL[x.r],t=(x.t||[]).map(nm);let info='';
+  if(t.length){
+    if(x.r==='witness')info=(ar?'البريء: ':'Innocent: ')+t[0];
+    if(x.r==='lawyer')info=(ar?'موكّلك: ':'Your client: ')+t[0];
+    if(x.r==='oracle')info=(ar?'واحد من دول جاسوس: ':'One of these is a spy: ')+t.join(' / ');
+    if(x.r==='neighbor')info=t[0]+': '+(x.y?(ar?'جاسوس!':'is a spy!'):(ar?'مش جاسوس':'not a spy'));
+    if(x.r==='reporter')info=t[0]+': '+ALL[x.o][0]+' '+ALL[x.o][ar?1:2];
+  }
+  return `<div class="card"><p><b>${d[0]} ${ar?'أنت '+d[1]:'You are the '+d[2]}</b></p><p>${ar?d[3]:d[4]}</p>${info?`<p><b>${info}</b></p>`:''}</div>`;
+}
+function bonus(x,me,votes,myVote,spies,out,counts){
+  const got=counts[me]||0,isOut=p=>out.includes(p),top=Math.max(0,...Object.values(counts)),ok=spies.includes(myVote),safe=p=>!isOut(p)&&!counts[p];
+  if(x.r==='judge')return ok?100:0;
+  if(x.r==='gambler')return myVote===undefined?0:ok?200:-100;
+  if(x.r==='lawyer')return x.t&&safe(x.t[0])?100:0;
+  if(x.r==='ninja')return safe(me)?100:0;
+  if(x.r==='trouble')return !isOut(me)&&got>0&&got<top?100:0;
+  return 0;
+}
+const L=(en,ar)=>S.lang==='ar'?ar:en;
+const hasRoles=()=>!!S.sr&&!isPairs()&&S.players.length>=4;
+function power(){
+  const hide=btn(t('Hide and continue'),'hide','','go'),doc=S.i===S.doc,sc=S.i===S.scout;
+  if(S.i===S.mayor)return `<div class="card"><p><b>👑 ${L('You are the Mayor. Your final vote counts twice.','أنت العمدة. صوتك في التصويت النهائي يُحسب صوتين.')}</b></p></div>${hide}`;
+  if(S.i===S.jester)return `<div class="card"><p><b>🤡 ${L('You are the Jester. Get ejected or get the most votes to earn 100.','أنت المهرّج. خليهم يطردوك أو يصوتوا عليك أكثر شي وتاخذ 100 نقطة.')}</b></p></div>${hide}`;
+  const x=S.cr?.[S.i];if(x&&RL[x.r])return roleCard(x,name,S.lang==='ar')+hide;
+  if(!doc&&!sc)return hide;
+  const sel=doc?S.shield:S.peek,list=all().filter(i=>doc||i!==S.i);
+  const head=doc?'🩺 '+L('You are the Doctor. Protect one player from being ejected (once).','أنت الطبيب. اختار لاعب تحميه من الطرد (مرة وحدة).'):'🔍 '+L('You are the Scout. Check one player.','أنت الكشّاف. افحص لاعب واحد.');
+  if(sc&&sel!==null)return `<div class="card"><p>${name(sel)}</p><div class="big">${isSpy(sel)?'🕵️ '+L('Is a spy!','جاسوس!'):'✅ '+L('Not a spy','مو جاسوس')}</div></div>${hide}`;
+  return `<div class="card"><p><b>${head}</b></p>${list.map(i=>btn((i===sel?'✅ ':'')+name(i),doc?'shield':'peek',i)).join('')}</div>${sel===null?'':hide}`;
+}
+const save=()=>{try{localStorage.setItem('spyPrefs',JSON.stringify({players:S.players,av:S.av,nSpies:S.nSpies,mins:S.mins,custom:S.custom,muted:S.muted,lang:S.lang,mode:S.mode,sr:S.sr}))}catch(e){}};
 
 let ac;
 function tone(freq,dur=.12,delay=0,type='triangle'){
@@ -246,32 +310,38 @@ function newRound(){
   const list=cat===MINE?myWords():listOf(cat),word=list[rnd(list.length)];
   const options=shuffle([word,...shuffle(list.filter(w=>w!==word)).slice(0,7)]);
   const teams=S.mode==='pairs'&&S.players.length>=6?makeTeams():null;
-  go('pass',{out:[],sus:null,round:cat,word,options,teams,spies:teams?[...teams[rnd(teams.length)]]:shuffle(all()).slice(0,spyCount()),i:0,order:teams?teamOrder(teams):shuffle(all()),q:0,pair:null,votes:[],g:0,guesses:[]});
+  const spies=teams?[...teams[rnd(teams.length)]]:shuffle(all()).slice(0,spyCount());
+  const civ=hasRoles()?shuffle(all().filter(i=>!spies.includes(i))):[];
+  const cr=civ.length?deal(civ,spies,all()):{},who=r=>{const k=Object.keys(cr).find(i=>cr[i].r===r);return k===undefined?-1:+k};
+  go('pass',{cr,kn:false,bon:{},doc:who('doc'),mayor:who('mayor'),jester:who('jester'),scout:who('scout'),shield:null,peek:null,used:false,out:[],sus:null,round:cat,word,options,teams,spies,i:0,order:teams?teamOrder(teams):shuffle(all()),q:0,pair:null,votes:[],g:0,guesses:[]});
 }
-const counts=()=>units().map((_,i)=>S.votes.filter(v=>v===i).length);
+const counts=()=>units().map((_,i)=>S.votes.reduce((n,v,k)=>n+(v===i?(k===S.mayor?2:1):0),0));
+const jesterWon=()=>{const j=S.jester,c=counts();return j>=0&&(isOut(j)||c[j]>0&&c[j]===Math.max(...c))};
 const caught=i=>{if(isOut(i))return true;const c=counts();return c[i]>0&&c.filter(x=>x>=c[i]).length<=spyU().filter(u=>!isOut(u)).length};
 const champs=()=>{const m=Math.max(...all().map(i=>S.scores[i]||0));return m>=TARGET?all().filter(i=>S.scores[i]===m):[]};
 const clock=()=>{if(!S.end)return '♾️ '+t('No timer');const s=Math.max(0,Math.ceil((S.end-Date.now())/1000));return s?`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'⏰ '+t("Time's up, vote!")};
 const views={
-how:()=>`<h2>${t('How to Play')}</h2><div class="card"><p><b>🎯 ${t("Everyone sees the same secret word, except the spy. Ask smart questions to expose the spy without giving the word away. The spy bluffs, blends in and tries to work out the word.")}</b></p><p>💡 ${t("Example: the word is “Beach”. Ask “Do you go there in summer?” Clear enough for friends, not so clear that the spy gets it.")}</p></div><div class="card"><ol><li>${t("Pass the phone. Each player secretly sees their role.")}</li><li>${t("Everyone gets the secret word except the spy.")}</li><li>${t("Ask each other questions about the word.")}</li><li>${t("Vote for who you think the spy is.")}</li><li>${t("Each spy gets one chance to guess the word.")}</li></ol><p>${t('Correct vote: +100. Spy escapes: +100. Spy guesses the word: +100. First to 500 wins the cup 🏆')}</p><p>👥 ${t("Pairs mode (6+ players): random teams, one team is the spy, and each team gets one vote.")}</p></div><div class="card"><h2>🌐 ${S.lang==='ar'?'اللعب أونلاين':'Play online'}</h2><ol>${(S.lang==='ar'?['كل لاعب يفتح اللعبة على موبايله، وتتكلموا في مكالمة.','واحد يكتب اسمه ويدوس «اعمل أوضة» ويبعت الكود لصحابه.','الباقي يكتبوا أساميهم والكود ويدوسوا «ادخل بالكود».','لما تبقوا 3 أو أكتر، صاحب الأوضة يختار التصنيف وعدد الجواسيس ويبدأ.','كل واحد يشوف كلمته على موبايله، والجاسوس مش هيعرف الكلمة.','اسألوا بعض بالدور زي ما الشاشة بتقول. تقدروا تعملوا تصويت طارئ في أي وقت.','كل واحد يصوّت من موبايله، وصاحب الأوضة يكشف النتيجة.']:['Everyone opens the game on their own phone and joins one call.','One player enters a name, taps “Create room” and shares the code.','The others enter their names and the code, then tap “Join”.','With 3 or more players, the host picks the category and number of spies, then starts.','Each player sees the word on their own phone. The spy does not.','Ask each other in the order shown on screen. An emergency vote can be called any time.','Everyone votes on their phone, then the host reveals the result.']).map(x=>`<li>${x}</li>`).join('')}</ol><p>👥 ${S.lang==='ar'?'وضع التيم (6 أو أكتر): صاحب الأوضة يختاره، واللعبة تقسمكم اتنين اتنين عشوائي. تيم واحد هو الجاسوس، ولكل تيم صوت واحد.':'Pairs mode (6+ players): the host selects it and teams are drawn at random. One team is the spy and each team gets one vote.'}</p><a href="online.html" style="display:block;background:#ffe36e;color:#2b1d5c;border-radius:999px;padding:13px;margin-top:12px;font-weight:800;text-decoration:none">🌐 ${S.lang==='ar'?'العب أونلاين':'Play online'}</a></div>${btn(t('Got it'),'back','','go')}`,
+how:()=>`<h2>${t('How to Play')}</h2><div class="card"><p><b>🎯 ${t("Everyone sees the same secret word, except the spy. Ask smart questions to expose the spy without giving the word away. The spy bluffs, blends in and tries to work out the word.")}</b></p><p>💡 ${t("Example: the word is “Beach”. Ask “Do you go there in summer?” Clear enough for friends, not so clear that the spy gets it.")}</p></div><div class="card"><ol><li>${t("Pass the phone. Each player secretly sees their role.")}</li><li>${t("Everyone gets the secret word except the spy.")}</li><li>${t("Ask each other questions about the word.")}</li><li>${t("Vote for who you think the spy is.")}</li><li>${t("Each spy gets one chance to guess the word.")}</li></ol><p>${t('Correct vote: +100. Spy escapes: +100. Spy guesses the word: +100. First to 500 wins the cup 🏆')}</p><p>👥 ${t("Pairs mode (6+ players): random teams, one team is the spy, and each team gets one vote.")}</p></div><div class="card"><h2>🌐 ${S.lang==='ar'?'اللعب أونلاين':'Play online'}</h2><ol>${(S.lang==='ar'?['كل لاعب يفتح اللعبة على موبايله، وتتكلموا في مكالمة.','واحد يكتب اسمه ويدوس «اعمل أوضة» ويبعت الكود لصحابه.','الباقي يكتبوا أساميهم والكود ويدوسوا «ادخل بالكود».','لما تبقوا 3 أو أكتر، صاحب الأوضة يختار التصنيف وعدد الجواسيس ويبدأ.','كل واحد يشوف كلمته على موبايله، والجاسوس مش هيعرف الكلمة.','اسألوا بعض بالدور زي ما الشاشة بتقول. تقدروا تعملوا تصويت طارئ في أي وقت.','كل واحد يصوّت من موبايله، وصاحب الأوضة يكشف النتيجة.']:['Everyone opens the game on their own phone and joins one call.','One player enters a name, taps “Create room” and shares the code.','The others enter their names and the code, then tap “Join”.','With 3 or more players, the host picks the category and number of spies, then starts.','Each player sees the word on their own phone. The spy does not.','Ask each other in the order shown on screen. An emergency vote can be called any time.','Everyone votes on their phone, then the host reveals the result.']).map(x=>`<li>${x}</li>`).join('')}</ol><p>👥 ${S.lang==='ar'?'وضع التيم (6 أو أكتر): صاحب الأوضة يختاره، واللعبة تقسمكم اتنين اتنين عشوائي. تيم واحد هو الجاسوس، ولكل تيم صوت واحد.':'Pairs mode (6+ players): the host selects it and teams are drawn at random. One team is the spy and each team gets one vote.'}</p><h2>🎭 ${S.lang==='ar'?'الشخصيات الخاصة':'Special roles'}</h2><p>${S.lang==='ar'?'تشتغل من 4 لاعبين (فردي). بتتوزع عشوائي على غير الجواسيس، وكل ما العدد يزيد الشخصيات تزيد، والباقي لاعبين عاديين.':'4+ players, solo mode. Dealt at random to non-spies; more players means more roles, the rest are ordinary.'}</p>${Object.values(ALL).map(d=>`<p><b>${d[0]} ${S.lang==='ar'?d[1]:d[2]}</b>: ${S.lang==='ar'?d[3]:d[4]}</p>`).join('')}<a href="online.html" style="display:block;background:#ffe36e;color:#2b1d5c;border-radius:999px;padding:13px;margin-top:12px;font-weight:800;text-decoration:none">🌐 ${S.lang==='ar'?'العب أونلاين':'Play online'}</a></div>${btn(t('Got it'),'back','','go')}`,
 setup:()=>`<div class="logo">🕵️</div><h1>${t('Who Is')} <span>${t('the Spy?')}</span></h1>
 <p>${t('Everyone knows the secret word except one player: the spy.')}</p>
 <div class="card"><h2>${t('Players')} (${S.players.length})</h2><p>${t('Tap a character to change it')}</p>
 ${S.players.map((p,i)=>`<div class="who"><button class="av" data-a="avatar" data-v="${i}" aria-label="Change character of player ${i+1}">${S.av[i]}</button><input data-p="${i}" value="${esc(p)}" placeholder="${t('Player')} ${i+1}" maxlength="16" aria-label="Name of player ${i+1}"></div>`).join('')}
 <div class="grid">${btn('− '+t('Remove'),'remove')}${btn('+ '+t('Add'),'add')}</div></div>
 <div class="card">${S.players.length>=6?seg('mode',S.mode||'solo',[['solo',t('Solo')],['pairs',t('Pairs')]]):''}${isPairs()?'':`<h2>${t('Spies')}</h2>`}${isPairs()?'':S.players.length>=6?seg('spies',spyCount(),Array.from({length:maxSpies()},(_,k)=>[k+1,k+1+' 🕵️'])):`<p>${t('Add 6 or more players to play with 2 spies.')}</p>`}
+${S.players.length>=4&&!isPairs()?`<h2>${L('Special roles','الشخصيات الخاصة')}</h2>${seg('sr',S.sr?1:0,[[0,t('Off')],[1,L('On','تشغيل')]])}`:''}
 <h2>${t('Question time')}</h2>${seg('mins',S.mins,[[2,'2 '+t('min')],[3,'3 '+t('min')],[5,'5 '+t('min')],[0,t('Off')]])}</div>
 ${btn(t('Next')+' '+arrow(true),'cats','','go')}`,
 cats:()=>`${btn(arrow(false)+' '+t('Players'),'back')}<h2>${t('Pick a Category')}</h2><div class="tiles">${['Random',MINE,...Object.keys(WORDS)].map(c=>`<button class="tile" data-a="cat" data-v="${esc(c)}" aria-pressed="${c===S.cat}"><span>${c===MINE?'📝':ICONS[c]||'⭐'}</span>${esc(cname(c))}</button>`).join('')}</div><div class="dock">${btn(t('Start Game'),'start','','go')}</div>`,
 custom:()=>`${btn(arrow(false)+' '+t('Back'),'cats')}<h2>📝 ${t('My List')}</h2><div class="card"><p>${t("Write at least 8 words, one per line. Friends' names, places you know, anything!")}</p><textarea id="custom" rows="10" aria-label="${t('My List')}">${esc(S.custom)}</textarea><p id="count">${myWords().length} ${t('words')}</p></div>${btn(t('Save and start'),'start','','go')}`,
 pass:()=>`<div class="bar"><i style="width:${S.i/S.players.length*100}%"></i></div><p>${S.i+1} / ${S.players.length}</p><div class="card"><p>${t('Pass the phone to')}</p><div class="big">${name(S.i)}</div><p>${t('Make sure no one else is looking.')}</p></div>${btn(t('Show my role'),'reveal','','go')}`,
-role:()=>`<p>${t('Category')}: ${esc(cname(S.round))}</p><div class="card secret"><span class="stamp">${t('TOP SECRET')}</span>${isSpy(S.i)?`<div class="big" style="color:var(--bad)">${t('You are a SPY')} 🕵️</div><p>${t("You don't know the word. Blend in and try to figure it out.")}</p>`:`<p>${t('The secret word is')}</p><div class="big">${esc(S.word)}</div><p>${t("Find the spy, but don't make the word too obvious.")}</p>`}${isPairs()?`<p>${t('Your partner')}: <b>${S.teams.find(m=>m.includes(S.i)).filter(i=>i!==S.i).map(name).join(' & ')}</b></p>`:''}</div>${btn(t('Hide and continue'),'hide','','go')}`,
+role:()=>`<p>${t('Category')}: ${esc(cname(S.round))}</p><div class="card secret"><span class="stamp">${t('TOP SECRET')}</span>${isSpy(S.i)?`<div class="big" style="color:var(--bad)">${t('You are a SPY')} 🕵️</div><p>${t("You don't know the word. Blend in and try to figure it out.")}</p>`:`<p>${t('The secret word is')}</p><div class="big">${esc(S.word)}</div><p>${t("Find the spy, but don't make the word too obvious.")}</p>`}${isPairs()?`<p>${t('Your partner')}: <b>${S.teams.find(m=>m.includes(S.i)).filter(i=>i!==S.i).map(name).join(' & ')}</b></p>`:''}</div>${power()}`,
 ask:()=>{const o=turns(),n=o.length,first=S.q<n;
 const a=first?o[S.q]:S.pair[0],b=first?o[(S.q+1)%n]:S.pair[1];
 return `<h2>${t('Question Time')}</h2><p>${t('Category')}: ${esc(cname(S.round))}</p><div id="time" role="timer">${clock()}</div><div class="card"><div class="big">${name(a)}</div><p>${t('asks')}</p><div class="big">${name(b)}</div><p>${t('one question about the word.')}</p></div>
 <p>${first?`${t('Question')} ${S.q+1} / ${n}`:t('Bonus questions: keep going or vote')}</p>
 ${btn(t('Next question'),'next','',first?'go':'')}${first?'':btn(t('Start voting'),'vote','','go')}${btn('🚨 '+t('Emergency vote'),'meeting')}`},
 meeting:()=>`<h2>🚨 ${t('Emergency vote')}</h2><p>${t('Agree together, then tap the suspect.')}</p>${activeU().map(u=>btn(uname(u),'suspect',u)).join('')}${btn(t('Back'),'resume','','go')}`,
+saved:()=>`<div class="card"><div class="logo">${S.cr?.[S.sus]?.r==='knight'?'🛡️':'🩺'}</div><div class="big">${uname(S.sus)}</div><h2>${S.cr?.[S.sus]?.r==='knight'?L('The Knight’s shield held!','درع الفارس أنقذه!'):L('Saved by the Doctor!','الطبيب أنقذه!')}</h2><p>${L('Stays in the game.','يبقى في اللعبة.')}</p></div>${btn(t('Continue'),'afterSaved','','go')}`,
 confirmOut:()=>`<div class="card"><div class="big">${uname(S.sus)}</div></div>${btn('🚪 '+t('Eject'),'eject','','go')}${btn(t('Back'),'meeting')}`,
 ejected:()=>`<div class="card"><div class="logo">🚀</div><div class="big">${uname(S.sus)}</div><h2>${spyU().includes(S.sus)?t('Was a spy!')+' 🎯':t('Was not a spy!')+' 😬'}</h2><p>${t('Out of this round.')}</p></div>${btn(t('Continue'),'afterEject','','go')}`,
 votePass:()=>`<div class="card"><p>${t('Secret vote. Pass the phone to')}</p><div class="big">${uname(S.i)}</div>${isPairs()?`<p>${t('One vote per team.')}</p>`:''}</div>${btn(t('I am ready'),'ballot','','go')}`,
@@ -281,14 +351,14 @@ return `<h2>${t('Votes')}</h2><div class="card">${units().map((_,u)=>`<div class
 ${spyU().map(i=>`<div class="card"><p>${t('The spy was')}</p><div class="big">${uname(i)}</div><p>${caught(i)?t('Caught!')+' 🎯':t('Escaped!')+' 😎'}</p></div>`).join('')}
 <p>${uname(spyU()[0])}: ${t('take the phone for one last chance: guess the word.')}</p>${btn(t('Guess the word'),'toGuess','','go')}`},
 guess:()=>`<h2>${uname(spyU()[S.g])}: ${t('what was the word?')}</h2><div class="grid">${S.options.map(w=>btn(esc(w),'pick',w)).join('')}</div>`,
-result:()=>`<h2>${t('Round Results')}</h2><div class="card"><p>${t('The word was')}</p><div class="big">${esc(S.word)}</div> ${spyU().map((i,k)=>`<p>${uname(i)}: ${S.guesses[k]===S.word?t('guessed it!')+' 🎉':t('wrong guess')+' ❌'}</p>`).join('')}</div>
+result:()=>`<h2>${t('Round Results')}</h2><div class="card"><p>${t('The word was')}</p><div class="big">${esc(S.word)}</div> ${spyU().map((i,k)=>`<p>${uname(i)}: ${S.guesses[k]===S.word?t('guessed it!')+' 🎉':t('wrong guess')+' ❌'}</p>`).join('')}${jesterWon()?`<p>🤡 ${name(S.jester)}: ${L('The Jester wins! +100','المهرّج فاز! +100')}</p>`:''}${Object.entries(S.bon||{}).map(([i,n])=>`<p>${RL[S.cr[i].r][0]} ${name(+i)}: <bdi>${n>0?'+':''}${n}</bdi></p>`).join('')}</div>
 <div class="card"><h2>${t('Scoreboard')}</h2>${all().map(i=>[i,S.scores[i]||0]).sort((a,b)=>b[1]-a[1]).map(([i,s])=>`<div class="row"><span>${name(i)}${isSpy(i)?' 🕵️':''}</span><b>${s} / ${TARGET}</b></div>`).join('')}</div>
 ${champs().length?btn('🏆 '+t('See the champion'),'champion','','go'):btn(t('Play another round'),'again','','go')+btn(t('Change category'),'cats')+btn(t('Change players (resets scores)'),'back')}`,
 champion:()=>`<div class="logo">🏆</div><h1>${t('Champion!')}</h1><div class="card">${champs().map(i=>`<div class="big">${name(i)}</div>`).join('')}<p>${S.scores[champs()[0]]} ${t('points')}</p></div>${btn(t('New game'),'fresh','','go')}${btn(t('Change players'),'back')}`};
 const acts={
 add:()=>{if(S.players.length<12){S.players.push('');draw()}},
 remove:()=>{if(S.players.length>3){S.players.pop();draw()}},
-avatar:v=>{let k=AV.indexOf(S.av[+v]);do{k=(k+1)%AV.length}while(S.av.slice(0,S.players.length).includes(AV[k]));S.av[+v]=AV[k];tone(700,.08);draw()},
+avatar:v=>picker(+v),
 spies:v=>{S.nSpies=+v;draw()},
 mode:v=>{S.mode=v;save();draw()},
 mins:v=>{S.mins=+v;draw()},
@@ -304,7 +374,11 @@ hide:()=>S.i+1<S.players.length?go('pass',{i:S.i+1}):go('ask',{end:S.mins?Date.n
 meeting:()=>go('meeting'),
 resume:()=>go('ask'),
 suspect:u=>go('confirmOut',{sus:+u}),
-eject:()=>{S.out.push(S.sus);sfx.reveal(!spyU().includes(S.sus));go('ejected')},
+shield:v=>{S.shield=+v;draw()},
+peek:v=>{if(S.peek===null){S.peek=+v;draw()}},
+sr:v=>{S.sr=+v===1;save();draw()},
+afterSaved:()=>go('ask',{q:0,pair:null}),
+eject:()=>{if(!S.kn&&S.cr?.[S.sus]?.r==='knight'){S.kn=true;return go('saved')}if(!S.used&&S.sus===S.shield){S.used=true;return go('saved')}S.out.push(S.sus);sfx.reveal(!spyU().includes(S.sus));go('ejected')},
 afterEject:()=>roundOver()?go('caught',{votes:[]}):go('ask',{q:0,pair:null}),
 next:()=>{S.q++;if(S.q>=turns().length){const p=shuffle(turns());S.pair=[p[0],p.slice(1).find(x=>!mates(p[0],x))]}draw()},
 vote:()=>go('votePass',{i:activeU()[0]}),
@@ -317,6 +391,9 @@ pick:w=>{S.guesses[S.g]=w;
   const sp=spyU(),give=u=>units()[u].forEach(i=>S.scores[i]+=100);
   units().forEach((_,u)=>{if(!sp.includes(u)&&sp.includes(S.votes[u]))give(u)});
   sp.forEach((u,k)=>{if(isOut(u))activeU().filter(v=>!sp.includes(v)).forEach(give);if(!caught(u))give(u);if(S.guesses[k]===S.word)give(u)});
+  if(jesterWon())S.scores[S.jester]+=100;
+  S.bon={};const c=Object.fromEntries(counts().map((n,i)=>[i,n]));
+  Object.entries(S.cr||{}).forEach(([k,x])=>{const i=+k,n=bonus(x,i,S.votes,isOut(i)?undefined:S.votes[i],sp,S.out,c);if(n){S.bon[i]=n;S.scores[i]+=n}});
   go('result');if(S.guesses.includes(S.word))confetti()},
 champion:()=>{go('champion');confetti()}};
 function applyLang(){
