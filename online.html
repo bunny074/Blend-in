@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blend In Online</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#3b1d8f;color:#fff;text-align:center}
+main{max-width:440px;margin:auto;padding:16px}
+.card{background:#fff;color:#2b1d5c;border-radius:20px;padding:14px;margin:12px 0}
+button,input,select{font:inherit;width:100%;box-sizing:border-box;border-radius:999px;border:0;padding:13px;margin:6px 0;text-align:center}
+button{background:#ffe36e;color:#2b1d5c;font-weight:800}
+.alt{background:#e0d3ff}.big{font-size:34px;font-weight:800;margin:8px}
+a{color:#ffe36e}
+</style></head><body><main id="app">…</main>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+const app=document.getElementById('app');
+const K=["Your name", "Create room", "Room code", "Join", "Share this code", "Waiting for the host", "Need 3 players", "Round in progress, wait for the next one", "Ask each other in your call", "Reveal result", "Leave", "Room not found", "Room is full", "Something went wrong", "Retry", "One-phone mode"],M={"ar": ["اسمك", "اعمل أوضة", "كود الأوضة", "ادخل بالكود", "ابعت الكود لصحابك", "مستنيين صاحب الأوضة يبدأ", "محتاجين 3 على الأقل", "الجولة شغالة، استنى اللي بعدها", "اسألوا بعض في المكالمة", "اكشف النتيجة", "اخرج", "الكود ده مش موجود", "الأوضة مليانة", "حصلت مشكلة", "حاول تاني", "اللعب على موبايل واحد"], "es": ["Tu nombre", "Crear sala", "Código de sala", "Entrar", "Comparte este código", "Esperando al anfitrión", "Hacen falta 3", "Ronda en curso, espera a la siguiente", "Preguntaos en la llamada", "Revelar resultado", "Salir", "Sala no encontrada", "Sala llena", "Algo salió mal", "Reintentar", "Un solo móvil"], "ko": ["이름", "방 만들기", "방 코드", "참가", "코드를 공유하세요", "방장을 기다리는 중", "3명이 필요해요", "게임 중이에요. 다음 판을 기다려 주세요", "통화로 서로 질문하세요", "결과 공개", "나가기", "방이 없어요", "방이 가득 찼어요", "문제가 생겼어요", "다시 시도", "휴대폰 한 대 모드"], "ja": ["名前", "部屋を作る", "部屋コード", "参加", "コードを共有してください", "ホストを待っています", "3人必要です", "ラウンド中です。次を待ってください", "通話で質問し合いましょう", "結果を見る", "退出", "部屋が見つかりません", "部屋は満員です", "問題が発生しました", "再試行", "1台で遊ぶ"], "fr": ["Ton nom", "Créer un salon", "Code du salon", "Rejoindre", "Partage ce code", "En attente de l’hôte", "Il faut 3 joueurs", "Manche en cours, attends la suivante", "Questionnez-vous pendant l’appel", "Voir le résultat", "Quitter", "Salon introuvable", "Salon plein", "Un problème est survenu", "Réessayer", "Un seul téléphone"], "de": ["Dein Name", "Raum erstellen", "Raumcode", "Beitreten", "Teile diesen Code", "Warten auf den Host", "3 Spieler nötig", "Runde läuft, warte auf die nächste", "Fragt euch im Anruf", "Ergebnis zeigen", "Verlassen", "Raum nicht gefunden", "Raum ist voll", "Etwas ist schiefgelaufen", "Erneut versuchen", "Ein-Handy-Modus"], "it": ["Il tuo nome", "Crea stanza", "Codice stanza", "Entra", "Condividi il codice", "In attesa dell’host", "Servono 3 giocatori", "Turno in corso, aspetta il prossimo", "Fatevi domande in chiamata", "Mostra risultato", "Esci", "Stanza non trovata", "Stanza piena", "Qualcosa è andato storto", "Riprova", "Un solo telefono"], "tr": ["Adın", "Oda kur", "Oda kodu", "Katıl", "Bu kodu paylaş", "Oda sahibi bekleniyor", "3 oyuncu gerekli", "Tur devam ediyor, sonrakini bekle", "Aramada birbirinize sorun", "Sonucu göster", "Çık", "Oda bulunamadı", "Oda dolu", "Bir sorun oluştu", "Tekrar dene", "Tek telefon modu"], "zh": ["你的名字", "创建房间", "房间代码", "加入", "把代码分享给朋友", "等待房主开始", "至少需要3人", "本轮进行中，请等下一轮", "在通话中互相提问", "公布结果", "离开", "找不到房间", "房间已满", "出错了", "重试", "单手机模式"], "ru": ["Ваше имя", "Создать комнату", "Код комнаты", "Войти", "Поделитесь кодом", "Ждём хозяина комнаты", "Нужно 3 игрока", "Идёт раунд, дождитесь следующего", "Задавайте вопросы в звонке", "Показать результат", "Выйти", "Комната не найдена", "Комната заполнена", "Что-то пошло не так", "Повторить", "Один телефон"], "pt": ["Seu nome", "Criar sala", "Código da sala", "Entrar", "Compartilhe o código", "Aguardando o anfitrião", "São necessários 3", "Rodada em andamento, espere a próxima", "Perguntem na chamada", "Revelar resultado", "Sair", "Sala não encontrada", "Sala cheia", "Algo deu errado", "Tentar de novo", "Um só celular"], "nl": ["Je naam", "Kamer maken", "Kamercode", "Meedoen", "Deel deze code", "Wachten op de host", "3 spelers nodig", "Ronde bezig, wacht op de volgende", "Stel vragen tijdens het bellen", "Toon uitslag", "Verlaten", "Kamer niet gevonden", "Kamer is vol", "Er ging iets mis", "Opnieuw", "Eén telefoon"], "sv": ["Ditt namn", "Skapa rum", "Rumskod", "Gå med", "Dela koden", "Väntar på värden", "3 spelare behövs", "Runda pågår, vänta på nästa", "Fråga varandra i samtalet", "Visa resultat", "Lämna", "Rummet finns inte", "Rummet är fullt", "Något gick fel", "Försök igen", "En mobil"], "pl": ["Twoje imię", "Utwórz pokój", "Kod pokoju", "Dołącz", "Udostępnij kod", "Czekamy na gospodarza", "Potrzeba 3 graczy", "Trwa runda, poczekaj na następną", "Zadawajcie pytania w rozmowie", "Pokaż wynik", "Wyjdź", "Nie ma takiego pokoju", "Pokój pełny", "Coś poszło nie tak", "Spróbuj ponownie", "Jeden telefon"]};
+let lang=localStorage.getItem('olang')||'ar',DATA;
+const T=(a,e)=>M[lang]?.[K.indexOf(e)]??DATA?.T(lang,e)??e;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let A,D,db,uid,code=sessionStorage.getItem('code'),room={},role=null,off=[],WORDS,WL;
+try{
+  [A,D]=await Promise.all([import(V+'firebase-auth.js'),import(V+'firebase-database.js')]);
+  const {initializeApp}=await import(V+'firebase-app.js');
+  const fb=initializeApp({apiKey:"AIzaSyANpq9bnGn04R6EXKi33JJdJInc4Ppne0A",authDomain:"blend-in-18ac0.firebaseapp.com",databaseURL:"https://blend-in-18ac0-default-rtdb.europe-west1.firebasedatabase.app",projectId:"blend-in-18ac0",appId:"1:128440685303:web:f9f708b1bec412b3e239f2"});
+  const src=await (await fetch('index.html')).text();
+  const lines=src.split('\n'),w=src.indexOf('const WORDS={');
+  const code_=src.slice(w,src.indexOf('};',w)+2)+'\n'+lines.filter(l=>/^(const (WL|UI|LANGS|LI|FLAGS)=|WL\.|UI\[|\[\[?")/.test(l)).join('\n');
+  DATA=Function(code_+`;return{WORDS,WL,LANGS,FLAGS,LI,T:(l,k)=>l==='en'?k:UI[k]?.[LI.indexOf(l)]}`)();
+  ({WORDS,WL}=DATA);setLang(lang);
+  uid=(await A.signInAnonymously(A.getAuth(fb))).user.uid;
+  db=D.getDatabase(fb);
+  code?watch():home();
+}catch(e){fail(e)}
+
+function setLang(l){lang=l;localStorage.setItem('olang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}
+function fail(e){console.error(e);app.innerHTML=`<div class="card">${T('حصلت مشكلة','Something went wrong')}<br><small dir="ltr">${esc(e.message||e)}</small></div><button onclick="sessionStorage.clear();location.reload()">${T('حاول تاني','Retry')}</button>`}
+const R=p=>D.ref(db,p);
+const ids=()=>Object.keys(room.players||{});
+const nm=u=>esc(room.players?.[u]?.name||'?');
+const isHost=()=>room.host===uid;
+function on(id,f){const el=document.getElementById(id);if(el)el.onclick=()=>Promise.resolve(f()).catch(fail)}
+
+function home(msg=''){
+  app.innerHTML=`<h1>Blend In 🌐</h1><p>${msg}</p>
+  <input id="n" maxlength="14" placeholder="${T('اسمك','Your name')}" value="${esc(localStorage.getItem('oname')||'')}">
+  <button id="make">${T('اعمل أوضة','Create room')}</button>
+  <input id="c" maxlength="5" dir="ltr" placeholder="${T('كود الأوضة','Room code')}">
+  <button class="alt" id="join">${T('ادخل بالكود','Join')}</button>
+  <select id="lg">${Object.entries(DATA.LANGS).map(([k,v])=>`<option value="${k}" ${k===lang?'selected':''}>${DATA.FLAGS[k]} ${v}</option>`).join('')}</select>
+  <p><a href="index.html">${T('اللعب على موبايل واحد','One-phone mode')}</a></p>`;
+  const name=()=>{const v=document.getElementById('n').value.trim();if(v)localStorage.setItem('oname',v);return v};
+  document.getElementById('lg').onchange=e=>{const v=document.getElementById('n').value;localStorage.setItem('oname',v);setLang(e.target.value);home()};
+  on('make',async()=>{const n=name();if(!n)return;
+    const c=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+    await D.set(R(`rooms/${c}/host`),uid);await enter(c,n)});
+  on('join',async()=>{const n=name(),c=document.getElementById('c').value.trim().toUpperCase();if(!n||!/^[A-Z0-9]{5}$/.test(c))return;
+    const s=(await D.get(R('rooms/'+c))).val();
+    if(!s?.host)return home(T('الكود ده مش موجود','Room not found'));
+    if(Object.keys(s.players||{}).length>=12&&!s.players[uid])return home(T('الأوضة مليانة','Room is full'));
+    await enter(c,n)});
+}
+async function enter(c,n){code=c;sessionStorage.setItem('code',c);await D.set(R(`rooms/${c}/players/${uid}`),{name:n});watch()}
+function watch(){
+  off=[D.onValue(R('rooms/'+code),s=>{room=s.val()||{};draw()},fail),
+       D.onValue(R(`roles/${code}/${uid}`),s=>{role=s.val();draw()},fail)];
+}
+async function leave(){off.forEach(f=>f());await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;home()}
+
+function draw(){
+  const st=room.state||{phase:'lobby'},p=ids();
+  let h=`<p dir="ltr" class="big">${esc(code)}</p>`;
+  const cat=i=>{const k=Object.keys(WORDS)[i];return DATA.T(lang,k)||k};
+  const list=x=>Array.isArray(x)?x:x.split(',');
+  const wd=(c,w)=>list(lang==='en'?Object.values(WORDS)[c]:WL[lang][c])[w];
+  if(st.phase==='lobby'){
+    h+=`<p>${T('ابعت الكود لصحابك','Share this code')}</p><div class="card">${p.map(u=>`<div>${nm(u)}${u===room.host?' 👑':''}</div>`).join('')}</div>`;
+    if(isHost()){const max=Math.max(1,Math.floor(p.length/3));
+      h+=`<select id="cat">${WL.ar.map((_,i)=>`<option value="${i}">${esc(cat(i))}</option>`).join('')}</select>
+      <select id="ns">${Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} 🕵️</option>`).join('')}</select>
+      <button id="start" ${p.length<3?'disabled':''}>${p.length<3?T('محتاجين 3 على الأقل','Need 3 players'):T('ابدأ','Start Game')}</button>`}
+    else h+=`<p>${T('مستنيين صاحب الأوضة يبدأ','Waiting for the host')}</p>`;
+  }else if(!role||!p.includes(uid)){h+=`<p>${T('الجولة شغالة، استنى اللي بعدها','Round in progress, wait for the next one')}</p>`}
+  else if(st.phase!=='result'){
+    h+=`<div class="card"><p>${esc(cat(st.cat))}</p><div class="big">${role.spy?'🕵️ '+(DATA.T(lang,'You are a SPY')||'SPY'):esc(wd(st.cat,role.w))}</div></div>`;
+    if(st.phase==='play'){h+=`<p>${T('اسألوا بعض في المكالمة','Ask each other in your call')}</p>`;
+      if(isHost())h+=`<button id="vote">${T('ابدأ التصويت','Start voting')}</button>`}
+    else{const v=room.votes||{};
+      h+=`<p>${T('مين الجاسوس؟','Who is the spy?')} (${Object.keys(v).length}/${p.length})</p>`+p.filter(u=>u!==uid).map(u=>`<button class="${v[uid]===u?'':'alt'}" data-v="${esc(u)}">${nm(u)}</button>`).join('');
+      if(isHost())h+=`<button id="end">${T('اكشف النتيجة','Reveal result')}</button>`}
+  }else{
+    const c={};Object.values(room.votes||{}).forEach(u=>c[u]=(c[u]||0)+1);
+    h+=`<div class="card"><p>${T('الكلمة كانت','The word was')}</p><div class="big">${esc(wd(st.cat,st.w))}</div>
+    ${st.spies.map(u=>`<h2>🕵️ ${nm(u)}</h2>`).join('')}<hr>${p.map(u=>`<div>${nm(u)}: ${c[u]||0} 🗳️</div>`).join('')}</div>`;
+    if(isHost())h+=`<button id="again">${T('جولة جديدة','Play another round')}</button>`;
+  }
+  app.innerHTML=h+`<button class="alt" id="leave">${T('اخرج','Leave')}</button>`;
+  on('leave',leave);on('start',start);
+  on('vote',()=>D.set(R(`rooms/${code}/state/phase`),'vote'));
+  on('end',async()=>{const s=(await D.get(R('secret/'+code))).val();await D.update(R(`rooms/${code}/state`),{phase:'result',w:s.w,spies:s.spies})});
+  on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby'}})});
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>D.set(R(`rooms/${code}/votes/${uid}`),b.dataset.v).catch(fail));
+}
+async function start(){
+  const list=k=>Array.isArray(k)?k:k.split(',');
+  const i=+document.getElementById('cat').value,n=+document.getElementById('ns').value,p=ids();
+  const w=Math.random()*list(WL.ar[i]).length|0;
+  const spies=[...p].sort(()=>Math.random()-.5).slice(0,n);
+  const roles={};p.forEach(u=>roles[u]=spies.includes(u)?{spy:true}:{spy:false,w});
+  await D.set(R('secret/'+code),{w,spies});
+  await D.set(R('roles/'+code),roles);
+  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i}});
+}
+</script></body></html>

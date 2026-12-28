@@ -351,5 +351,7 @@ window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<a id="online" href="online.html" style="position:fixed;top:60px;left:8px;z-index:10;background:#ffe36e;color:#2b1d5c;border-radius:999px;padding:10px 14px;font-weight:800;text-decoration:none">🌐 Online</a>
+<script>{const l=document.getElementById('langBtn'),o=document.getElementById('online'),f=()=>o.hidden=l.hidden;new MutationObserver(f).observe(l,{attributes:true});f()}</script>
 </body>
 </html>
