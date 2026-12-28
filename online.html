@@ -10,6 +10,11 @@ button,input,select{font:inherit;width:100%;box-sizing:border-box;border-radius:
 button{background:#ffe36e;color:#2b1d5c;font-weight:800}
 .alt{background:#e0d3ff}.big{font-size:34px;font-weight:800;margin:8px}
 a{color:#ffe36e}
+body.q{background:linear-gradient(165deg,#ffe36e,#ff9dbb 45%,#8fd3ff);color:#2b1d5c;min-height:100vh}
+.tm{display:inline-block;background:#fff;border-radius:999px;padding:8px 28px;font-size:30px;font-weight:800}
+.who{font-size:34px;font-weight:800;color:#7c4dff;margin:8px}
+.go{background:linear-gradient(90deg,#ff5fa8,#ff8a3d);box-shadow:0 6px 0 #c2356f}
+.sos{background:#fff;box-shadow:0 6px 0 #c9b6ff}
 </style></head><body><main id="app">…</main>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -62,10 +67,26 @@ function home(msg=''){
 }
 async function enter(c,n){code=c;sessionStorage.setItem('code',c);await D.set(R(`rooms/${c}/players/${uid}`),{name:n});watch()}
 function watch(){
+  if(!skewOn){skewOn=true;D.onValue(R('.info/serverTimeOffset'),s=>{skew=s.val()||0;runTimer()})}
   off=[D.onValue(R('rooms/'+code),s=>{room=s.val()||{};draw()},fail),
        D.onValue(R(`roles/${code}/${uid}`),s=>{role=s.val();draw()},fail)];
 }
-async function leave(){off.forEach(f=>f());await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;home()}
+async function leave(){off.forEach(f=>f());clearInterval(tick);document.body.classList.remove('q');await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;home()}
+
+const AV=['🦊','🐼','🐸','🦁','🐵','🐯','🐨','🐰','🐻','🐷','🐮','🐙'];
+const Q=(a,e)=>lang==='ar'?a:T(a,e);
+let skew=0,skewOn=false,tick;
+const now=()=>Date.now()+skew;
+const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const toVote=()=>D.set(R(`rooms/${code}/state/phase`),'vote');
+function runTimer(){
+  clearInterval(tick);
+  const st=room.state;if(st?.phase!=='play'||!st.end)return;
+  let done=false;
+  const step=()=>{const el=document.getElementById('tm');if(el)el.textContent='⏱️ '+clock(st.end-now());
+    if(!done&&now()>=st.end&&isHost()){done=true;toVote().catch(fail)}};
+  tick=setInterval(step,500);step();
+}
 
 function draw(){
   const st=room.state||{phase:'lobby'},p=ids();
@@ -84,8 +105,12 @@ function draw(){
   }else if(!role||!p.includes(uid)){h+=`<p>${T('الجولة شغالة، استنى اللي بعدها','Round in progress, wait for the next one')}</p>`}
   else if(st.phase!=='result'){
     h+=`<div class="card"><p>${esc(cat(st.cat))}</p><div class="big">${role.spy?'🕵️ '+(DATA.T(lang,'You are a SPY')||'SPY'):esc(wd(st.cat,role.w))}</div></div>`;
-    if(st.phase==='play'){h+=`<p>${T('اسألوا بعض في المكالمة','Ask each other in your call')}</p>`;
-      if(isHost())h+=`<button id="vote">${T('ابدأ التصويت','Start voting')}</button>`}
+    if(st.phase==='play'){
+      const order=(st.order||[]).filter(u=>p.includes(u)),n=order.length,q=Math.min(st.q||0,n-1),last=q>=n-1;
+      const who=u=>`<div class="who">${AV[p.indexOf(u)%AV.length]} ${nm(u)}</div>`;
+      h+=`<h2>${Q('وقت الأسئلة','Question Time')}</h2><div class="tm" id="tm" dir="ltr">⏱️ ${clock(st.end-now())}</div>`;
+      if(n>1)h+=`<div class="card">${who(order[q])}<p>${Q('يسأل','asks')}</p>${who(order[(q+1)%n])}<p>${Q('سؤال واحد عن الكلمة.','one question about the word.')}</p></div><p>${Q('سؤال','Question')} <bdi>${q+1} / ${n}</bdi></p>`;
+      if(isHost())h+=`<button class="go" id="next">${last?T('ابدأ التصويت','Start voting'):Q('السؤال اللي بعده','Next question')}</button><button class="sos" id="vote">🚨 ${Q('تصويت طارئ','Emergency vote')}</button>`;}
     else{const v=room.votes||{};
       h+=`<p>${T('مين الجاسوس؟','Who is the spy?')} (${Object.keys(v).length}/${p.length})</p>`+p.filter(u=>u!==uid).map(u=>`<button class="${v[uid]===u?'':'alt'}" data-v="${esc(u)}">${nm(u)}</button>`).join('');
       if(isHost())h+=`<button id="end">${T('اكشف النتيجة','Reveal result')}</button>`}
@@ -98,7 +123,11 @@ function draw(){
   app.innerHTML=h+`<button class="alt" id="leave">${T('اخرج','Leave')}</button>`;
   on('leave',leave);on('start',start);
   const mx=document.getElementById('max');if(mx)mx.onchange=()=>D.set(R(`rooms/${code}/state`),{phase:'lobby',max:+mx.value}).catch(fail);
-  on('vote',()=>D.set(R(`rooms/${code}/state/phase`),'vote'));
+  on('vote',toVote);
+  on('next',()=>{const n=(st.order||[]).filter(u=>p.includes(u)).length,q=st.q||0;
+    return q>=n-1?toVote():D.set(R(`rooms/${code}/state/q`),q+1)});
+  document.body.classList.toggle('q',st.phase==='play');
+  runTimer();
   on('end',async()=>{const s=(await D.get(R('secret/'+code))).val();await D.update(R(`rooms/${code}/state`),{phase:'result',w:s.w,spies:s.spies})});
   on('again',async()=>{await D.remove(R('roles/'+code));await D.update(R('rooms/'+code),{votes:null,state:{phase:'lobby',max:room.state?.max||12}})});
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>D.set(R(`rooms/${code}/votes/${uid}`),b.dataset.v).catch(fail));
@@ -111,6 +140,6 @@ async function start(){
   const roles={};p.forEach(u=>roles[u]=spies.includes(u)?{spy:true}:{spy:false,w});
   await D.set(R('secret/'+code),{w,spies});
   await D.set(R('roles/'+code),roles);
-  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i,max:room.state?.max||12}});
+  await D.update(R('rooms/'+code),{votes:null,state:{phase:'play',cat:i,max:room.state?.max||12,q:0,order:[...p].sort(()=>Math.random()-.5),end:now()+180000}});
 }
 </script></body></html>
