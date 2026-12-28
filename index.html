@@ -184,9 +184,134 @@ UI["Was a spy!"]=["طلع جاسوس!", "¡Era espía!", "스파이였어요!", 
 UI["Was not a spy!"]=["مطلعش جاسوس!", "¡No era espía!", "스파이가 아니었어요!", "スパイではありません！", "Ce n’était pas un espion !", "War kein Spion!", "Non era una spia!", "Casus değilmiş!", "不是卧底！", "Это не шпион!", "Não era espião!", "Was geen spion!", "Var inte spion!", "To nie był szpieg!"];
 UI["Out of this round."]=["خرج من الجولة دي.", "Queda fuera de esta ronda.", "이번 라운드에서 제외됩니다.", "このラウンドから脱落。", "Éliminé de cette manche.", "Für diese Runde raus.", "Fuori da questo turno.", "Bu turdan çıktı.", "本轮出局。", "Выбывает из раунда.", "Fora desta rodada.", "Ligt uit deze ronde.", "Ute ur rundan.", "Odpada z tej rundy."];
 UI["Continue"]=["كمل", "Continuar", "계속", "続ける", "Continuer", "Weiter", "Continua", "Devam", "继续", "Продолжить", "Continuar", "Verder", "Fortsätt", "Dalej"];
-const LANGS={en:'English',ar:'العربية',es:'Español',ko:'한국어',ja:'日本語',fr:'Français',de:'Deutsch',it:'Italiano',tr:'Türkçe',zh:'中文',ru:'Русский',pt:'Português',nl:'Nederlands',sv:'Svenska',pl:'Polski'};
-const FLAGS={en:'🇬🇧',ar:'🇪🇬',es:'🇪🇸',ko:'🇰🇷',ja:'🇯🇵',fr:'🇫🇷',de:'🇩🇪',it:'🇮🇹',tr:'🇹🇷',zh:'🇨🇳',ru:'🇷🇺',pt:'🇧🇷',nl:'🇳🇱',sv:'🇸🇪',pl:'🇵🇱'};
-const LI=['ar','es','ko','ja','fr','de','it','tr','zh','ru','pt','nl','sv','pl'];
+const LANGS={en:'English',ar:'العربية',es:'Español',ko:'한국어',ja:'日本語',fr:'Français',de:'Deutsch',it:'Italiano',tr:'Türkçe',zh:'中文',tw:'繁體中文（台灣）',ru:'Русский',pt:'Português',nl:'Nederlands',sv:'Svenska',pl:'Polski'};
+const FLAGS={en:'🇬🇧',ar:'🇪🇬',es:'🇪🇸',ko:'🇰🇷',ja:'🇯🇵',fr:'🇫🇷',de:'🇩🇪',it:'🇮🇹',tr:'🇹🇷',zh:'🇨🇳',tw:'🇹🇼',ru:'🇷🇺',pt:'🇧🇷',nl:'🇳🇱',sv:'🇸🇪',pl:'🇵🇱'};
+const LI=['ar','es','ko','ja','fr','de','it','tr','zh','ru','pt','nl','sv','pl','tw'];
+WL.tw=["披薩,漢堡,壽司,意麵,冰淇淋,煎餅,沙拉,巧克力,湯,爆米花,三明治,乳酪,米飯,薯條,甜甜圈,西瓜", "獅子,大象,海豚,企鵝,駱駝,長頸鹿,鯊魚,猴子,貓,馬,蛇,老鷹,青蛙,鱷魚,兔子,蜜蜂", "機場,醫院,學校,海灘,電影院,圖書館,超市,餐廳,動物園,健身房,銀行,博物館,公園,酒店,體育場,農場", "醫生,老師,飛行員,廚師,警察,消防員,農民,牙醫,律師,工程師,攝影師,理髮師,護士,畫家,司機,宇航員", "手機,雨傘,鏡子,時鐘,枕頭,剪刀,相機,揹包,牙刷,冰箱,鑰匙,眼鏡,蠟燭,電視,椅子,錢包", "足球,籃球,網球,游泳,拳擊,排球,高爾夫,腳踏車,空手道,乒乓球,滑雪,跑步,衝浪,射箭,保齡球,國際象棋", "埃及,日本,巴西,法國,義大利,中國,印度,加拿大,墨西哥,西班牙,土耳其,澳大利亞,德國,俄羅斯,摩洛哥,沙烏地阿拉伯", "蘋果,香蕉,芒果,橙子,草莓,葡萄,菠蘿,桃子,番茄,土豆,胡蘿蔔,黃瓜,洋蔥,檸檬,石榴,茄子", "咖啡,茶,橙汁,牛奶,水,檸檬水,奶昔,熱巧克力,可樂,芒果汁,果昔,冰咖啡,酸奶飲料,能量飲料,甘蔗汁,洛神花茶", "汽車,公交車,火車,飛機,輪船,腳踏車,摩托車,計程車,直升機,潛水艇,火箭,地鐵,卡車,救護車,熱氣球,嘟嘟車", "襯衫,牛仔褲,連衣裙,夾克,襪子,鞋子,帽子,圍巾,手套,腰帶,西裝,睡衣,運動鞋,涼鞋,領帶,衛衣", "沙發,床,洗衣機,烤箱,微波爐,吸塵器,窗簾,地毯,淋浴,浴缸,檯燈,衣櫃,桌子,風扇,空調,熨斗", "太陽,月亮,雨,雪,山,河,沙漠,森林,火山,海洋,彩虹,雷,島,瀑布,山洞,星星", "膝上型電腦,機器人,網際網路,耳機,印表機,無人機,智慧手錶,電子遊戲,鍵盤,充電器,衛星,無線網路,音箱,平板電腦,電池,計算器", "鉛筆,橡皮,尺子,筆記本,黑板,考試,作業,圖書館,課桌,計算器,地球儀,膠水,記號筆,校車,課間休息,校長", "蛋糕,曲奇,紙杯蛋糕,華夫餅,可麗餅,布朗尼,芝士蛋糕,果凍,糖果,棉花糖,布丁,牛角包,棒棒糖,棉花軟糖,果仁蜜餅,米布丁", "手,腳,眼睛,耳朵,鼻子,嘴巴,頭髮,牙齒,舌頭,膝蓋,手肘,肩膀,手指,心臟,大腦,胃", "閱讀,繪畫,釣魚,烹飪,園藝,唱歌,跳舞,攝影,露營,徒步,油畫,編織,打遊戲,旅行,寫作,滑冰", "開羅,亞歷山大,盧克索,阿斯旺,迪拜,麥加,倫敦,巴黎,羅馬,伊斯坦布林,紐約,東京,巴塞羅那,莫斯科,悉尼,貝魯特", "金字塔,獅身人面像,埃菲爾鐵塔,大本鐘,自由女神像,長城,泰姬陵,羅馬鬥獸場,哈利法塔,克爾白,比薩斜塔,開羅塔,尼亞加拉瀑布,珠穆朗瑪峰,倫敦塔橋,佩特拉", "婚禮,生日,開齋節,齋月,畢業典禮,新年,野餐,暑假,訂婚,開學第一天,足球比賽,演唱會,求職面試,自駕遊,迎嬰派對,搬家", "魚,鯨魚,章魚,螃蟹,海龜,水母,海星,海馬,蝦,海豹,魷魚,龍蝦,珊瑚,劍魚,鰩魚,小丑魚", "錘子,螺絲刀,鋸子,電鑽,梯子,扳手,釘子,油漆刷,鏟子,繩子,手電筒,捲尺,斧頭,鉗子,掃帚,水桶", "鋼琴,吉他,鼓,小提琴,長笛,烏德琴,小號,麥克風,塔布拉鼓,豎琴,手風琴,薩克斯,鈴鼓,木琴,收音機,耳機", "晴天,多雲,雨天,大風,暴風雨,霧,降雪,熱浪,閃電,冰雹,沙塵暴,洪水,龍捲風,彩虹,霜,微風", "太陽,月球,地球,火星,土星,木星,彗星,宇航員,火箭,衛星,望遠鏡,黑洞,銀河系,流星,空間站,外星人", "鸚鵡,老鷹,貓頭鷹,企鵝,孔雀,鴿子,鴨子,天鵝,火烈鳥,鴕鳥,麻雀,獵鷹,烏鴉,雞,鵜鶘,火雞", "蜜蜂,螞蟻,蝴蝶,蚊子,蒼蠅,蜘蛛,蟑螂,蚱蜢,瓢蟲,蜻蜓,甲蟲,毛毛蟲,蠍子,黃蜂,飛蛾,螢火蟲", "紅色,藍色,綠色,黃色,黑色,白色,粉色,紫色,橙色,棕色,灰色,金色,銀色,青綠色,米色,藏青色", "開心,難過,生氣,害怕,驚訝,無聊,興奮,緊張,自豪,害羞,疲倦,嫉妒,好奇,困惑,平靜,尷尬", "泰迪熊,洋娃娃,球,風箏,拼圖,撲克牌,多米諾骨牌,悠悠球,氣球,國際象棋,樂高,鞦韆,滑梯,彈珠,機器人,水槍", "叉子,勺子,刀,盤子,杯子,平底鍋,湯鍋,水壺,攪拌機,烤麵包機,水槽,餐巾,砧板,濾網,刨絲器,托盤", "房子,城堡,清真寺,教堂,塔,工廠,宮殿,燈塔,摩天大樓,帳篷,橋,藥店,麵包店,警察局,消防局,火車站", "錢,收據,購物車,收銀員,折扣,商場,包,禮物,價籤,信用卡,市場,試衣間,排隊,送貨,籃子,優惠券"];
+UI["Who Is"][14]="誰是";
+UI["the Spy?"][14]="臥底？";
+UI["One of you is lying. Can you find out who?"][14]="你們當中有人在說謊。能找出是誰嗎？";
+UI["Let's Play"][14]="開始遊戲";
+UI["How to Play"][14]="玩法說明";
+UI["Everyone knows the secret word except one player: the spy."][14]="除了一個人（臥底），大家都知道秘密詞語。";
+UI["Pass the phone. Each player secretly sees their role."][14]="傳遞手機，每人悄悄檢視自己的身份。";
+UI["Everyone gets the secret word except the spy."][14]="除臥底外，所有人都會看到秘密詞語。";
+UI["Ask each other questions about the word."][14]="圍繞詞語互相提問。";
+UI["Vote for who you think the spy is."][14]="投票選出你認為的臥底。";
+UI["Each spy gets one chance to guess the word."][14]="每個臥底有一次猜詞機會。";
+UI["Correct vote: +100. Spy escapes: +100. Spy guesses the word: +100. First to 500 wins the cup 🏆"][14]="投對：+100。臥底逃脫：+100。臥底猜中詞語：+100。先到500分者贏得獎盃 🏆";
+UI["Got it"][14]="知道了";
+UI["Players"][14]="玩家";
+UI["Player"][14]="玩家";
+UI["Tap a character to change it"][14]="點選角色可更換";
+UI["Remove"][14]="移除";
+UI["Add"][14]="新增";
+UI["Spies"][14]="臥底";
+UI["1 Spy"][14]="1個臥底";
+UI["2 Spies"][14]="2個臥底";
+UI["Add 6 or more players to play with 2 spies."][14]="6名及以上玩家才能設2個臥底。";
+UI["Question time"][14]="提問時間";
+UI["min"][14]="分鐘";
+UI["Off"][14]="關閉";
+UI["Next"][14]="下一步";
+UI["Pick a Category"][14]="選擇類別";
+UI["Start Game"][14]="開始遊戲";
+UI["Back"][14]="返回";
+UI["My List"][14]="我的詞庫";
+UI["Write at least 8 words, one per line. Friends' names, places you know, anything!"][14]="至少寫8個詞，每行一個。朋友的名字、熟悉的地點，什麼都行！";
+UI["words"][14]="個詞";
+UI["Save and start"][14]="儲存並開始";
+UI["Pass the phone to"][14]="把手機交給";
+UI["Make sure no one else is looking."][14]="確保沒有別人在看。";
+UI["Show my role"][14]="檢視我的身份";
+UI["Category"][14]="類別";
+UI["TOP SECRET"][14]="絕密";
+UI["You are a SPY"][14]="你是臥底";
+UI["You don't know the word. Blend in and try to figure it out."][14]="你不知道詞語。混在大家中間，想辦法猜出來。";
+UI["The secret word is"][14]="秘密詞語是";
+UI["Find the spy, but don't make the word too obvious."][14]="找出臥底，但別把詞說得太明顯。";
+UI["Hide and continue"][14]="隱藏並繼續";
+UI["Question Time"][14]="提問環節";
+UI["No timer"][14]="不計時";
+UI["Time's up, vote!"][14]="時間到，投票！";
+UI["asks"][14]="提問";
+UI["one question about the word."][14]="一個關於詞語的問題。";
+UI["Question"][14]="問題";
+UI["Bonus questions: keep going or vote"][14]="附加問題：繼續提問或投票";
+UI["Next question"][14]="下一個問題";
+UI["Start voting"][14]="開始投票";
+UI["Secret vote. Pass the phone to"][14]="秘密投票。把手機交給";
+UI["I am ready"][14]="我準備好了";
+UI["Who is the spy?"][14]="誰是臥底？";
+UI["Votes"][14]="票數";
+UI["The spy was"][14]="臥底是";
+UI["Caught!"][14]="抓到了！";
+UI["Escaped!"][14]="逃脫了！";
+UI["take the phone for one last chance: guess the word."][14]="請拿起手機，最後一次機會：猜詞語。";
+UI["Guess the word"][14]="猜詞語";
+UI["what was the word?"][14]="詞語是什麼？";
+UI["Round Results"][14]="本輪結果";
+UI["The word was"][14]="詞語是";
+UI["guessed it!"][14]="猜對了！";
+UI["wrong guess"][14]="猜錯了";
+UI["Scoreboard"][14]="積分榜";
+UI["See the champion"][14]="檢視冠軍";
+UI["Play another round"][14]="再玩一輪";
+UI["Change category"][14]="更換類別";
+UI["Change players (resets scores)"][14]="更換玩家（分數清零）";
+UI["Champion!"][14]="冠軍！";
+UI["points"][14]="分";
+UI["New game"][14]="新遊戲";
+UI["Change players"][14]="更換玩家";
+UI["Random"][14]="隨機";
+UI["Food"][14]="食物";
+UI["Animals"][14]="動物";
+UI["Places"][14]="地點";
+UI["Jobs"][14]="職業";
+UI["Objects"][14]="物品";
+UI["Sports"][14]="運動";
+UI["Countries"][14]="國家";
+UI["Fruits & Vegetables"][14]="水果和蔬菜";
+UI["Drinks"][14]="飲料";
+UI["Transport"][14]="交通工具";
+UI["Clothes"][14]="服裝";
+UI["At Home"][14]="家居";
+UI["Nature"][14]="自然";
+UI["Technology"][14]="科技";
+UI["School"][14]="學校";
+UI["Desserts"][14]="甜點";
+UI["Body"][14]="身體";
+UI["Hobbies"][14]="愛好";
+UI["Cities"][14]="城市";
+UI["Famous Landmarks"][14]="著名地標";
+UI["Occasions"][14]="特別場合";
+UI["Sea World"][14]="海洋世界";
+UI["Tools"][14]="工具";
+UI["Music"][14]="音樂";
+UI["Weather"][14]="天氣";
+UI["Space"][14]="太空";
+UI["Birds"][14]="鳥類";
+UI["Insects"][14]="昆蟲";
+UI["Colors"][14]="顏色";
+UI["Feelings"][14]="情緒";
+UI["Toys & Games"][14]="玩具和遊戲";
+UI["Kitchen"][14]="廚房";
+UI["Buildings"][14]="建築";
+UI["Shopping"][14]="購物";
+UI["Solo"][14]="單人";
+UI["Pairs"][14]="雙人組隊";
+UI["Your partner"][14]="你的隊友";
+UI["One vote per team."][14]="每隊一票。";
+UI["Everyone sees the same secret word, except the spy. Ask smart questions to expose the spy without giving the word away. The spy bluffs, blends in and tries to work out the word."][14]="除了臥底，大家看到的是同一個秘密詞語。用巧妙的提問找出臥底，但別暴露詞語。臥底要裝作知道，並設法猜出它。";
+UI["Example: the word is “Beach”. Ask “Do you go there in summer?” Clear enough for friends, not so clear that the spy gets it."][14]="例如：詞語是“海灘”。可以問“你夏天會去嗎？”讓朋友聽得懂，又不讓臥底猜到。";
+UI["Pairs mode (6+ players): random teams, one team is the spy, and each team gets one vote."][14]="雙人組隊（6人以上）：隨機分組，其中一組是臥底，每組一票。";
+UI["Emergency vote"][14]="緊急投票";
+UI["Agree together, then tap the suspect."][14]="商量好後，點選嫌疑人。";
+UI["Eject"][14]="驅逐";
+UI["Was a spy!"][14]="是臥底！";
+UI["Was not a spy!"][14]="不是臥底！";
+UI["Out of this round."][14]="本輪出局。";
+UI["Continue"][14]="繼續";
 const t=k=>S.lang==='en'?k:(UI[k]?.[LI.indexOf(S.lang)]||k);
 const listOf=c=>(S.lang==='en'?WORDS[c]:WL[S.lang][Object.keys(WORDS).indexOf(c)]).split(',');
 const cname=c=>c===MINE?t('My List'):t(c);
@@ -194,9 +319,9 @@ const pname=i=>S.players[i].trim()||t('Player')+' '+(i+1);
 const arrow=f=>(S.lang==='ar')!==f?'←':'➜';
 const ANIMALS=['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐻\u200d❄️', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🙈', '🙉', '🙊', '🐒', '🦍', '🦧', '🐕', '🦮', '🐕\u200d🦺', '🐩', '🐺', '🦝', '🐈', '🐈\u200d⬛', '🐅', '🐆', '🐴', '🫎', '🫏', '🐎', '🦄', '🦓', '🦌', '🦬', '🐂', '🐃', '🐄', '🐖', '🐗', '🐏', '🐑', '🐐', '🐪', '🐫', '🦙', '🦒', '🐘', '🦣', '🦏', '🦛', '🐁', '🐀', '🐇', '🐿️', '🦫', '🦔', '🦇', '🦥', '🦦', '🦨', '🦘', '🦡', '🦃', '🐔', '🐓', '🐣', '🐤', '🐥', '🐦', '🐧', '🕊️', '🦅', '🦆', '🦢', '🪿', '🦉', '🦤', '🦩', '🦚', '🦜', '🐦\u200d⬛', '🐊', '🐢', '🦎', '🐍', '🐲', '🐉', '🦕', '🦖', '🐳', '🐋', '🐬', '🦭', '🐟', '🐠', '🐡', '🦈', '🐙', '🐚', '🪸', '🪼', '🦀', '🦞', '🦐', '🦑', '🦪', '🐌', '🦋', '🐛', '🐜', '🐝', '🪲', '🐞', '🦗', '🪳', '🕷️', '🦂', '🦟', '🪰', '🪱'];
 function picker(i){const d=document.createElement('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
-const taken=S.av.slice(0,S.players.length);d.innerHTML=`<div style="background:#fff;color:#2b1d5c;width:100%;max-width:480px;max-height:75vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px"><h2 style="margin:0 0 10px">${S.lang==='ar'?'اختار حيوانك':'Pick your animal'}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px">${ANIMALS.map(a=>{const used=a!==S.av[i]&&taken.includes(a);return `<button type="button" data-e="${a}" ${used?'disabled':''} style="font-size:28px;padding:6px 0;margin:0;width:100%;border-radius:14px;border:3px solid ${a===S.av[i]?'#2b1d5c':'transparent'};background:#f1eefc;opacity:${used?.3:1}">${a}</button>`}).join('')}</div><button type="button" data-x style="margin-top:12px;width:100%">${S.lang==='ar'?'إغلاق':'Close'}</button></div>`;
+const taken=S.av.slice(0,S.players.length);d.innerHTML=`<div style="background:#fff;color:#2b1d5c;width:100%;max-width:480px;max-height:75vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px"><h2 style="margin:0 0 10px">${S.lang==='ar'?'اختار حيوانك':S.lang==='tw'?'選擇你的動物':'Pick your animal'}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px">${ANIMALS.map(a=>{const used=a!==S.av[i]&&taken.includes(a);return `<button type="button" data-e="${a}" ${used?'disabled':''} style="font-size:28px;padding:6px 0;margin:0;width:100%;border-radius:14px;border:3px solid ${a===S.av[i]?'#2b1d5c':'transparent'};background:#f1eefc;opacity:${used?.3:1}">${a}</button>`}).join('')}</div><button type="button" data-x style="margin-top:12px;width:100%">${S.lang==='ar'?'إغلاق':S.lang==='tw'?'關閉':'Close'}</button></div>`;
 d.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==d)return;const a=b?.dataset.e;if(a){const j=S.av.indexOf(a);if(j>=0)S.av[j]=S.av[i];S.av[i]=a;save();tone(700,.08);draw()}d.remove()};document.body.appendChild(d)}
-let S={v:2,lang:'en',screen:'setup',players:['','','',''],av:AV.slice(0,12),cat:'Random',scores:[],nSpies:1,mins:3,custom:'',muted:false};
+let S={v:2,sr:1,lang:'en',screen:'setup',players:['','','',''],av:AV.slice(0,12),cat:'Random',scores:[],nSpies:1,mins:3,custom:'',muted:false};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -235,9 +360,11 @@ scout:['🔍','الكشّاف','Scout','يفحص لاعب واحد ويعرف ه
 mayor:['👑','العمدة','Mayor','صوته النهائي بصوتين.','Final vote counts twice.'],
 jester:['🤡','المهرّج','Jester','لو خرج أو خد أكتر أصوات ياخد 100.','+100 if ejected or most voted.']};
 const ALL={...OLD,...RL};
+const TWR={"doc": ["醫生", "保護一名玩家免於被淘汰（一次）。"], "scout": ["偵察員", "查驗一名玩家是不是臥底。"], "mayor": ["市長", "最後投票算兩票。"], "jester": ["小丑", "被淘汰或得票最多就得 100 分。"], "witness": ["目擊者", "知道一名無辜玩家。"], "oracle": ["預言家", "看到兩個名字，其中恰好一個是臥底。"], "neighbor": ["鄰居", "知道名單上的下一位是不是臥底。"], "reporter": ["記者", "得知一名玩家和他的特殊角色。"], "judge": ["法官", "投中臥底額外得 100 分。"], "gambler": ["賭徒", "投對額外得 200 分，投錯扣 100 分。"], "lawyer": ["律師", "無辜的委託人沒被淘汰也沒人投他，得 100 分。"], "ninja": ["忍者", "沒被淘汰也沒人投你，得 100 分。"], "trouble": ["搗蛋鬼", "有人投你但你不是最高票且沒出局，得 100 分。"], "knight": ["騎士", "第一次緊急淘汰對你無效。"]};
+const TW={"Is a spy!": "是臥底！", "Not a spy": "不是臥底", "On": "開啟", "Off": "關閉", "Saved by the Doctor!": "醫生救了他！", "Special roles": "特殊角色", "Stays in the game.": "繼續留在遊戲中。", "The Jester wins! +100": "小丑獲勝！+100", "The Knight’s shield held!": "騎士的盾牌擋住了！", "You are the Doctor. Protect one player from being ejected (once).": "你是醫生。保護一名玩家免於被淘汰（一次）。", "You are the Jester. Get ejected or get the most votes to earn 100.": "你是小丑。被淘汰或得票最多就得 100 分。", "You are the Mayor. Your final vote counts twice.": "你是市長。最後投票算兩票。", "You are the Scout. Check one player.": "你是偵察員。查驗一名玩家。", "Special roles: off": "特殊角色：關閉", "Special roles: on": "特殊角色：開啟"};
 function deal(civ,spies,all){
   const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-  const n=civ.length,k=Math.min(14,Math.max(1,Math.min(n-1,Math.round(n*2/3)))),ids=mix(Object.keys(ALL)).slice(0,k),ps=mix(civ),m={};
+  const n=civ.length,k=Math.min(14,Math.max(1,Math.min(n-1,Math.round(n*2/3)))),ids=['doc',...mix(Object.keys(ALL).filter(r=>r!=='doc')).slice(0,k-1)],ps=mix(civ),m={};
   ids.forEach((r,i)=>m[ps[i]]={r});
   Object.entries(m).forEach(([key,x])=>{const me=all.find(p=>String(p)===key),good=mix(civ.filter(p=>p!==me));
     if(x.r==='witness'||x.r==='lawyer')x.t=good.slice(0,1);
@@ -246,16 +373,17 @@ function deal(civ,spies,all){
     if(x.r==='reporter'){const q=mix(Object.keys(m).filter(o=>o!==key))[0];if(q!==undefined){x.t=[all.find(p=>String(p)===q)];x.o=m[q].r}}});
   return m;
 }
-function roleCard(x,nm,ar){
+function roleCard(x,nm,lg){
+  const ar=lg==='ar',tw=lg==='tw',tr=(a,e,z)=>ar?a:tw?z:e;
   const d=RL[x.r],t=(x.t||[]).map(nm);let info='';
   if(t.length){
-    if(x.r==='witness')info=(ar?'البريء: ':'Innocent: ')+t[0];
-    if(x.r==='lawyer')info=(ar?'موكّلك: ':'Your client: ')+t[0];
-    if(x.r==='oracle')info=(ar?'واحد من دول جاسوس: ':'One of these is a spy: ')+t.join(' / ');
-    if(x.r==='neighbor')info=t[0]+': '+(x.y?(ar?'جاسوس!':'is a spy!'):(ar?'مش جاسوس':'not a spy'));
-    if(x.r==='reporter')info=t[0]+': '+ALL[x.o][0]+' '+ALL[x.o][ar?1:2];
+    if(x.r==='witness')info=tr('البريء: ','Innocent: ','無辜者：')+t[0];
+    if(x.r==='lawyer')info=tr('موكّلك: ','Your client: ','你的委託人：')+t[0];
+    if(x.r==='oracle')info=tr('واحد من دول جاسوس: ','One of these is a spy: ','其中一人是臥底：')+t.join(' / ');
+    if(x.r==='neighbor')info=t[0]+': '+(x.y?tr('جاسوس!','is a spy!','是臥底！'):tr('مش جاسوس','not a spy','不是臥底'));
+    if(x.r==='reporter')info=t[0]+': '+ALL[x.o][0]+' '+tr(ALL[x.o][1],ALL[x.o][2],TWR[x.o]?.[0]);
   }
-  return `<div class="card"><p><b>${d[0]} ${ar?'أنت '+d[1]:'You are the '+d[2]}</b></p><p>${ar?d[3]:d[4]}</p>${info?`<p><b>${info}</b></p>`:''}</div>`;
+  return `<div class="card"><p><b>${d[0]} ${tr('أنت '+d[1],'You are the '+d[2],'你是'+TWR[x.r][0])}</b></p><p>${tr(d[3],d[4],TWR[x.r][1])}</p>${info?`<p><b>${info}</b></p>`:''}</div>`;
 }
 function bonus(x,me,votes,myVote,spies,out,counts){
   const got=counts[me]||0,isOut=p=>out.includes(p),top=Math.max(0,...Object.values(counts)),ok=spies.includes(myVote),safe=p=>!isOut(p)&&!counts[p];
@@ -266,13 +394,13 @@ function bonus(x,me,votes,myVote,spies,out,counts){
   if(x.r==='trouble')return !isOut(me)&&got>0&&got<top?100:0;
   return 0;
 }
-const L=(en,ar)=>S.lang==='ar'?ar:en;
+const L=(en,ar)=>S.lang==='ar'?ar:S.lang==='tw'?TW[en]||en:en;
 const hasRoles=()=>!!S.sr&&!isPairs()&&S.players.length>=4;
 function power(){
   const hide=btn(t('Hide and continue'),'hide','','go'),doc=S.i===S.doc,sc=S.i===S.scout;
   if(S.i===S.mayor)return `<div class="card"><p><b>👑 ${L('You are the Mayor. Your final vote counts twice.','أنت العمدة. صوتك في التصويت النهائي يُحسب صوتين.')}</b></p></div>${hide}`;
   if(S.i===S.jester)return `<div class="card"><p><b>🤡 ${L('You are the Jester. Get ejected or get the most votes to earn 100.','أنت المهرّج. خليهم يطردوك أو يصوتوا عليك أكثر شي وتاخذ 100 نقطة.')}</b></p></div>${hide}`;
-  const x=S.cr?.[S.i];if(x&&RL[x.r])return roleCard(x,name,S.lang==='ar')+hide;
+  const x=S.cr?.[S.i];if(x&&RL[x.r])return roleCard(x,name,S.lang)+hide;
   if(!doc&&!sc)return hide;
   const sel=doc?S.shield:S.peek,list=all().filter(i=>doc||i!==S.i);
   const head=doc?'🩺 '+L('You are the Doctor. Protect one player from being ejected (once).','أنت الطبيب. اختار لاعب تحميه من الطرد (مرة وحدة).'):'🔍 '+L('You are the Scout. Check one player.','أنت الكشّاف. افحص لاعب واحد.');
@@ -321,7 +449,7 @@ const caught=i=>{if(isOut(i))return true;const c=counts();return c[i]>0&&c.filte
 const champs=()=>{const m=Math.max(...all().map(i=>S.scores[i]||0));return m>=TARGET?all().filter(i=>S.scores[i]===m):[]};
 const clock=()=>{if(!S.end)return '♾️ '+t('No timer');const s=Math.max(0,Math.ceil((S.end-Date.now())/1000));return s?`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'⏰ '+t("Time's up, vote!")};
 const views={
-how:()=>`<h2>${t('How to Play')}</h2><div class="card"><p><b>🎯 ${t("Everyone sees the same secret word, except the spy. Ask smart questions to expose the spy without giving the word away. The spy bluffs, blends in and tries to work out the word.")}</b></p><p>💡 ${t("Example: the word is “Beach”. Ask “Do you go there in summer?” Clear enough for friends, not so clear that the spy gets it.")}</p></div><div class="card"><ol><li>${t("Pass the phone. Each player secretly sees their role.")}</li><li>${t("Everyone gets the secret word except the spy.")}</li><li>${t("Ask each other questions about the word.")}</li><li>${t("Vote for who you think the spy is.")}</li><li>${t("Each spy gets one chance to guess the word.")}</li></ol><p>${t('Correct vote: +100. Spy escapes: +100. Spy guesses the word: +100. First to 500 wins the cup 🏆')}</p><p>👥 ${t("Pairs mode (6+ players): random teams, one team is the spy, and each team gets one vote.")}</p></div><div class="card"><h2>🌐 ${S.lang==='ar'?'اللعب أونلاين':'Play online'}</h2><ol>${(S.lang==='ar'?['كل لاعب يفتح اللعبة على موبايله، وتتكلموا في مكالمة.','واحد يكتب اسمه ويدوس «اعمل أوضة» ويبعت الكود لصحابه.','الباقي يكتبوا أساميهم والكود ويدوسوا «ادخل بالكود».','لما تبقوا 3 أو أكتر، صاحب الأوضة يختار التصنيف وعدد الجواسيس ويبدأ.','كل واحد يشوف كلمته على موبايله، والجاسوس مش هيعرف الكلمة.','اسألوا بعض بالدور زي ما الشاشة بتقول. تقدروا تعملوا تصويت طارئ في أي وقت.','كل واحد يصوّت من موبايله، وصاحب الأوضة يكشف النتيجة.']:['Everyone opens the game on their own phone and joins one call.','One player enters a name, taps “Create room” and shares the code.','The others enter their names and the code, then tap “Join”.','With 3 or more players, the host picks the category and number of spies, then starts.','Each player sees the word on their own phone. The spy does not.','Ask each other in the order shown on screen. An emergency vote can be called any time.','Everyone votes on their phone, then the host reveals the result.']).map(x=>`<li>${x}</li>`).join('')}</ol><p>👥 ${S.lang==='ar'?'وضع التيم (6 أو أكتر): صاحب الأوضة يختاره، واللعبة تقسمكم اتنين اتنين عشوائي. تيم واحد هو الجاسوس، ولكل تيم صوت واحد.':'Pairs mode (6+ players): the host selects it and teams are drawn at random. One team is the spy and each team gets one vote.'}</p><h2>🎭 ${S.lang==='ar'?'الشخصيات الخاصة':'Special roles'}</h2><p>${S.lang==='ar'?'تشتغل من 4 لاعبين (فردي). بتتوزع عشوائي على غير الجواسيس، وكل ما العدد يزيد الشخصيات تزيد، والباقي لاعبين عاديين.':'4+ players, solo mode. Dealt at random to non-spies; more players means more roles, the rest are ordinary.'}</p>${Object.values(ALL).map(d=>`<p><b>${d[0]} ${S.lang==='ar'?d[1]:d[2]}</b>: ${S.lang==='ar'?d[3]:d[4]}</p>`).join('')}<a href="online.html" style="display:block;background:#ffe36e;color:#2b1d5c;border-radius:999px;padding:13px;margin-top:12px;font-weight:800;text-decoration:none">🌐 ${S.lang==='ar'?'العب أونلاين':'Play online'}</a></div>${btn(t('Got it'),'back','','go')}`,
+how:()=>`<h2>${t('How to Play')}</h2><div class="card"><p><b>🎯 ${t("Everyone sees the same secret word, except the spy. Ask smart questions to expose the spy without giving the word away. The spy bluffs, blends in and tries to work out the word.")}</b></p><p>💡 ${t("Example: the word is “Beach”. Ask “Do you go there in summer?” Clear enough for friends, not so clear that the spy gets it.")}</p></div><div class="card"><ol><li>${t("Pass the phone. Each player secretly sees their role.")}</li><li>${t("Everyone gets the secret word except the spy.")}</li><li>${t("Ask each other questions about the word.")}</li><li>${t("Vote for who you think the spy is.")}</li><li>${t("Each spy gets one chance to guess the word.")}</li></ol><p>${t('Correct vote: +100. Spy escapes: +100. Spy guesses the word: +100. First to 500 wins the cup 🏆')}</p><p>👥 ${t("Pairs mode (6+ players): random teams, one team is the spy, and each team gets one vote.")}</p></div><div class="card"><h2>🌐 ${S.lang==='ar'?'اللعب أونلاين':'Play online'}</h2><ol>${(S.lang==='ar'?['كل لاعب يفتح اللعبة على موبايله، وتتكلموا في مكالمة.','واحد يكتب اسمه ويدوس «اعمل أوضة» ويبعت الكود لصحابه.','الباقي يكتبوا أساميهم والكود ويدوسوا «ادخل بالكود».','لما تبقوا 3 أو أكتر، صاحب الأوضة يختار التصنيف وعدد الجواسيس ويبدأ.','كل واحد يشوف كلمته على موبايله، والجاسوس مش هيعرف الكلمة.','اسألوا بعض بالدور زي ما الشاشة بتقول. تقدروا تعملوا تصويت طارئ في أي وقت.','كل واحد يصوّت من موبايله، وصاحب الأوضة يكشف النتيجة.']:['Everyone opens the game on their own phone and joins one call.','One player enters a name, taps “Create room” and shares the code.','The others enter their names and the code, then tap “Join”.','With 3 or more players, the host picks the category and number of spies, then starts.','Each player sees the word on their own phone. The spy does not.','Ask each other in the order shown on screen. An emergency vote can be called any time.','Everyone votes on their phone, then the host reveals the result.']).map(x=>`<li>${x}</li>`).join('')}</ol><p>👥 ${S.lang==='ar'?'وضع التيم (6 أو أكتر): صاحب الأوضة يختاره، واللعبة تقسمكم اتنين اتنين عشوائي. تيم واحد هو الجاسوس، ولكل تيم صوت واحد.':'Pairs mode (6+ players): the host selects it and teams are drawn at random. One team is the spy and each team gets one vote.'}</p><h2>🎭 ${L('Special roles','الشخصيات الخاصة')}</h2><p>${S.lang==='tw'?'4 人以上的個人模式。每回合一定有醫生，其他角色隨機分給非臥底玩家。':S.lang==='ar'?'تشتغل من 4 لاعبين (فردي). بتتوزع عشوائي على غير الجواسيس، وكل ما العدد يزيد الشخصيات تزيد، والباقي لاعبين عاديين.':'4+ players, solo mode. Dealt at random to non-spies; more players means more roles, the rest are ordinary.'}</p>${Object.entries(ALL).map(([id,d])=>`<p><b>${d[0]} ${S.lang==='ar'?d[1]:S.lang==='tw'?TWR[id][0]:d[2]}</b>: ${S.lang==='ar'?d[3]:S.lang==='tw'?TWR[id][1]:d[4]}</p>`).join('')}<a href="online.html" style="display:block;background:#ffe36e;color:#2b1d5c;border-radius:999px;padding:13px;margin-top:12px;font-weight:800;text-decoration:none">🌐 ${S.lang==='ar'?'العب أونلاين':'Play online'}</a></div>${btn(t('Got it'),'back','','go')}`,
 setup:()=>`<div class="logo">🕵️</div><h1>${t('Who Is')} <span>${t('the Spy?')}</span></h1>
 <p>${t('Everyone knows the secret word except one player: the spy.')}</p>
 <div class="card"><h2>${t('Players')} (${S.players.length})</h2><p>${t('Tap a character to change it')}</p>

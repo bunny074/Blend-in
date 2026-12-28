@@ -23,6 +23,7 @@ const V='https://www.gstatic.com/firebasejs/10.12.2/';
 const app=document.getElementById('app');
 const K=["Your name", "Create room", "Room code", "Join", "Share this code", "Waiting for the host", "Need 3 players", "Round in progress, wait for the next one", "Ask each other in your call", "Reveal result", "Leave", "Room not found", "Room is full", "Something went wrong", "Retry", "One-phone mode"],M={"ar": ["اسمك", "اعمل أوضة", "كود الأوضة", "ادخل بالكود", "ابعت الكود لصحابك", "مستنيين صاحب الأوضة يبدأ", "محتاجين 3 على الأقل", "الجولة شغالة، استنى اللي بعدها", "اسألوا بعض في المكالمة", "اكشف النتيجة", "اخرج", "الكود ده مش موجود", "الأوضة مليانة", "حصلت مشكلة", "حاول تاني", "اللعب على موبايل واحد"], "es": ["Tu nombre", "Crear sala", "Código de sala", "Entrar", "Comparte este código", "Esperando al anfitrión", "Hacen falta 3", "Ronda en curso, espera a la siguiente", "Preguntaos en la llamada", "Revelar resultado", "Salir", "Sala no encontrada", "Sala llena", "Algo salió mal", "Reintentar", "Un solo móvil"], "ko": ["이름", "방 만들기", "방 코드", "참가", "코드를 공유하세요", "방장을 기다리는 중", "3명이 필요해요", "게임 중이에요. 다음 판을 기다려 주세요", "통화로 서로 질문하세요", "결과 공개", "나가기", "방이 없어요", "방이 가득 찼어요", "문제가 생겼어요", "다시 시도", "휴대폰 한 대 모드"], "ja": ["名前", "部屋を作る", "部屋コード", "参加", "コードを共有してください", "ホストを待っています", "3人必要です", "ラウンド中です。次を待ってください", "通話で質問し合いましょう", "結果を見る", "退出", "部屋が見つかりません", "部屋は満員です", "問題が発生しました", "再試行", "1台で遊ぶ"], "fr": ["Ton nom", "Créer un salon", "Code du salon", "Rejoindre", "Partage ce code", "En attente de l’hôte", "Il faut 3 joueurs", "Manche en cours, attends la suivante", "Questionnez-vous pendant l’appel", "Voir le résultat", "Quitter", "Salon introuvable", "Salon plein", "Un problème est survenu", "Réessayer", "Un seul téléphone"], "de": ["Dein Name", "Raum erstellen", "Raumcode", "Beitreten", "Teile diesen Code", "Warten auf den Host", "3 Spieler nötig", "Runde läuft, warte auf die nächste", "Fragt euch im Anruf", "Ergebnis zeigen", "Verlassen", "Raum nicht gefunden", "Raum ist voll", "Etwas ist schiefgelaufen", "Erneut versuchen", "Ein-Handy-Modus"], "it": ["Il tuo nome", "Crea stanza", "Codice stanza", "Entra", "Condividi il codice", "In attesa dell’host", "Servono 3 giocatori", "Turno in corso, aspetta il prossimo", "Fatevi domande in chiamata", "Mostra risultato", "Esci", "Stanza non trovata", "Stanza piena", "Qualcosa è andato storto", "Riprova", "Un solo telefono"], "tr": ["Adın", "Oda kur", "Oda kodu", "Katıl", "Bu kodu paylaş", "Oda sahibi bekleniyor", "3 oyuncu gerekli", "Tur devam ediyor, sonrakini bekle", "Aramada birbirinize sorun", "Sonucu göster", "Çık", "Oda bulunamadı", "Oda dolu", "Bir sorun oluştu", "Tekrar dene", "Tek telefon modu"], "zh": ["你的名字", "创建房间", "房间代码", "加入", "把代码分享给朋友", "等待房主开始", "至少需要3人", "本轮进行中，请等下一轮", "在通话中互相提问", "公布结果", "离开", "找不到房间", "房间已满", "出错了", "重试", "单手机模式"], "ru": ["Ваше имя", "Создать комнату", "Код комнаты", "Войти", "Поделитесь кодом", "Ждём хозяина комнаты", "Нужно 3 игрока", "Идёт раунд, дождитесь следующего", "Задавайте вопросы в звонке", "Показать результат", "Выйти", "Комната не найдена", "Комната заполнена", "Что-то пошло не так", "Повторить", "Один телефон"], "pt": ["Seu nome", "Criar sala", "Código da sala", "Entrar", "Compartilhe o código", "Aguardando o anfitrião", "São necessários 3", "Rodada em andamento, espere a próxima", "Perguntem na chamada", "Revelar resultado", "Sair", "Sala não encontrada", "Sala cheia", "Algo deu errado", "Tentar de novo", "Um só celular"], "nl": ["Je naam", "Kamer maken", "Kamercode", "Meedoen", "Deel deze code", "Wachten op de host", "3 spelers nodig", "Ronde bezig, wacht op de volgende", "Stel vragen tijdens het bellen", "Toon uitslag", "Verlaten", "Kamer niet gevonden", "Kamer is vol", "Er ging iets mis", "Opnieuw", "Eén telefoon"], "sv": ["Ditt namn", "Skapa rum", "Rumskod", "Gå med", "Dela koden", "Väntar på värden", "3 spelare behövs", "Runda pågår, vänta på nästa", "Fråga varandra i samtalet", "Visa resultat", "Lämna", "Rummet finns inte", "Rummet är fullt", "Något gick fel", "Försök igen", "En mobil"], "pl": ["Twoje imię", "Utwórz pokój", "Kod pokoju", "Dołącz", "Udostępnij kod", "Czekamy na gospodarza", "Potrzeba 3 graczy", "Trwa runda, poczekaj na następną", "Zadawajcie pytania w rozmowie", "Pokaż wynik", "Wyjdź", "Nie ma takiego pokoju", "Pokój pełny", "Coś poszło nie tak", "Spróbuj ponownie", "Jeden telefon"]};
 let lang=localStorage.getItem('olang')||'ar',DATA;
+if(M.zh)M.tw=["你的名字", "建立房間", "房間程式碼", "加入", "把程式碼分享給朋友", "等待房主開始", "至少需要3人", "本輪進行中，請等下一輪", "在通話中互相提問", "公佈結果", "離開", "找不到房間", "房間已滿", "出錯了", "重試", "單手機模式"];
 const T=(a,e)=>M[lang]?.[K.indexOf(e)]??DATA?.T(lang,e)??e;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let A,D,db,uid,code=sessionStorage.getItem('code'),room={},role=null,off=[],WORDS,WL;
@@ -114,9 +115,11 @@ scout:['🔍','الكشّاف','Scout','يفحص لاعب واحد ويعرف ه
 mayor:['👑','العمدة','Mayor','صوته النهائي بصوتين.','Final vote counts twice.'],
 jester:['🤡','المهرّج','Jester','لو خرج أو خد أكتر أصوات ياخد 100.','+100 if ejected or most voted.']};
 const ALL={...OLD,...RL};
+const TWR={"doc": ["醫生", "保護一名玩家免於被淘汰（一次）。"], "scout": ["偵察員", "查驗一名玩家是不是臥底。"], "mayor": ["市長", "最後投票算兩票。"], "jester": ["小丑", "被淘汰或得票最多就得 100 分。"], "witness": ["目擊者", "知道一名無辜玩家。"], "oracle": ["預言家", "看到兩個名字，其中恰好一個是臥底。"], "neighbor": ["鄰居", "知道名單上的下一位是不是臥底。"], "reporter": ["記者", "得知一名玩家和他的特殊角色。"], "judge": ["法官", "投中臥底額外得 100 分。"], "gambler": ["賭徒", "投對額外得 200 分，投錯扣 100 分。"], "lawyer": ["律師", "無辜的委託人沒被淘汰也沒人投他，得 100 分。"], "ninja": ["忍者", "沒被淘汰也沒人投你，得 100 分。"], "trouble": ["搗蛋鬼", "有人投你但你不是最高票且沒出局，得 100 分。"], "knight": ["騎士", "第一次緊急淘汰對你無效。"]};
+const TW={"Is a spy!": "是臥底！", "Not a spy": "不是臥底", "On": "開啟", "Off": "關閉", "Saved by the Doctor!": "醫生救了他！", "Special roles": "特殊角色", "Stays in the game.": "繼續留在遊戲中。", "The Jester wins! +100": "小丑獲勝！+100", "The Knight’s shield held!": "騎士的盾牌擋住了！", "You are the Doctor. Protect one player from being ejected (once).": "你是醫生。保護一名玩家免於被淘汰（一次）。", "You are the Jester. Get ejected or get the most votes to earn 100.": "你是小丑。被淘汰或得票最多就得 100 分。", "You are the Mayor. Your final vote counts twice.": "你是市長。最後投票算兩票。", "You are the Scout. Check one player.": "你是偵察員。查驗一名玩家。", "Special roles: off": "特殊角色：關閉", "Special roles: on": "特殊角色：開啟"};
 function deal(civ,spies,all){
   const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-  const n=civ.length,k=Math.min(14,Math.max(1,Math.min(n-1,Math.round(n*2/3)))),ids=mix(Object.keys(ALL)).slice(0,k),ps=mix(civ),m={};
+  const n=civ.length,k=Math.min(14,Math.max(1,Math.min(n-1,Math.round(n*2/3)))),ids=['doc',...mix(Object.keys(ALL).filter(r=>r!=='doc')).slice(0,k-1)],ps=mix(civ),m={};
   ids.forEach((r,i)=>m[ps[i]]={r});
   Object.entries(m).forEach(([key,x])=>{const me=all.find(p=>String(p)===key),good=mix(civ.filter(p=>p!==me));
     if(x.r==='witness'||x.r==='lawyer')x.t=good.slice(0,1);
@@ -125,16 +128,17 @@ function deal(civ,spies,all){
     if(x.r==='reporter'){const q=mix(Object.keys(m).filter(o=>o!==key))[0];if(q!==undefined){x.t=[all.find(p=>String(p)===q)];x.o=m[q].r}}});
   return m;
 }
-function roleCard(x,nm,ar){
+function roleCard(x,nm,lg){
+  const ar=lg==='ar',tw=lg==='tw',tr=(a,e,z)=>ar?a:tw?z:e;
   const d=RL[x.r],t=(x.t||[]).map(nm);let info='';
   if(t.length){
-    if(x.r==='witness')info=(ar?'البريء: ':'Innocent: ')+t[0];
-    if(x.r==='lawyer')info=(ar?'موكّلك: ':'Your client: ')+t[0];
-    if(x.r==='oracle')info=(ar?'واحد من دول جاسوس: ':'One of these is a spy: ')+t.join(' / ');
-    if(x.r==='neighbor')info=t[0]+': '+(x.y?(ar?'جاسوس!':'is a spy!'):(ar?'مش جاسوس':'not a spy'));
-    if(x.r==='reporter')info=t[0]+': '+ALL[x.o][0]+' '+ALL[x.o][ar?1:2];
+    if(x.r==='witness')info=tr('البريء: ','Innocent: ','無辜者：')+t[0];
+    if(x.r==='lawyer')info=tr('موكّلك: ','Your client: ','你的委託人：')+t[0];
+    if(x.r==='oracle')info=tr('واحد من دول جاسوس: ','One of these is a spy: ','其中一人是臥底：')+t.join(' / ');
+    if(x.r==='neighbor')info=t[0]+': '+(x.y?tr('جاسوس!','is a spy!','是臥底！'):tr('مش جاسوس','not a spy','不是臥底'));
+    if(x.r==='reporter')info=t[0]+': '+ALL[x.o][0]+' '+tr(ALL[x.o][1],ALL[x.o][2],TWR[x.o]?.[0]);
   }
-  return `<div class="card"><p><b>${d[0]} ${ar?'أنت '+d[1]:'You are the '+d[2]}</b></p><p>${ar?d[3]:d[4]}</p>${info?`<p><b>${info}</b></p>`:''}</div>`;
+  return `<div class="card"><p><b>${d[0]} ${tr('أنت '+d[1],'You are the '+d[2],'你是'+TWR[x.r][0])}</b></p><p>${tr(d[3],d[4],TWR[x.r][1])}</p>${info?`<p><b>${info}</b></p>`:''}</div>`;
 }
 function bonus(x,me,votes,myVote,spies,out,counts){
   const got=counts[me]||0,isOut=p=>out.includes(p),top=Math.max(0,...Object.values(counts)),ok=spies.includes(myVote),safe=p=>!isOut(p)&&!counts[p];
@@ -145,9 +149,9 @@ function bonus(x,me,votes,myVote,spies,out,counts){
   if(x.r==='trouble')return !isOut(me)&&got>0&&got<top?100:0;
   return 0;
 }
-const L=(en,ar)=>lang==='ar'?ar:en;
+const L=(en,ar)=>lang==='ar'?ar:lang==='tw'?TW[en]||en:en;
 function power(){
-  if(RL[role.r])return roleCard(role,nm,lang==='ar');
+  if(RL[role.r])return roleCard(role,nm,lang);
   if(role.r==='mayor')return card(`<p><b>👑 ${L('You are the Mayor. Your final vote counts twice.','أنت العمدة. صوتك في التصويت النهائي يُحسب صوتين.')}</b></p>`);
   if(role.r==='jester')return card(`<p><b>🤡 ${L('You are the Jester. Get ejected or get the most votes to earn 100.','أنت المهرّج. خليهم يطردوك أو يصوتوا عليك أكثر شي وتاخذ 100 نقطة.')}</b></p>`);
   const doc=role.r==='doc';if(!doc&&role.r!=='scout')return'';
@@ -180,7 +184,7 @@ function draw(){
       h+=`<select id="mode">${opt('solo','👤 '+Q('فردي','Solo'))}${opt('pairs','👥 '+Q('تيم (اتنين مع بعض)','Pairs')+(p.length<6?' (6+)':''),pairs,p.length<6)}</select>
       <select id="max">${[6,8,10,12,15,20,25,30].map(x=>opt(x,'👥 '+x,x===(st.max||12),x<p.length)).join('')}</select>
       <select id="mins">${[2,3,5,0].map(x=>opt(x,'⏱️ '+(x?x+' '+E('min','دقايق'):E('Off','من غير وقت')),x===(st.mins??3))).join('')}</select>
-      <select id="sr" ${pairs||p.length<4?'hidden':''}>${opt(0,'🩺🔍 '+L('Special roles: off','الشخصيات الخاصة: بدون'),!st.sr)}${opt(1,'🩺🔍 '+L('Special roles: on','الشخصيات الخاصة: تشغيل'),st.sr)}</select>
+      <select id="sr" ${pairs||p.length<4?'hidden':''}>${opt(0,'🩺🔍 '+L('Special roles: off','الشخصيات الخاصة: بدون'),!(st.sr??1))}${opt(1,'🩺🔍 '+L('Special roles: on','الشخصيات الخاصة: تشغيل'),(st.sr??1))}</select>
       <select id="cat">${opt(-1,'🎲 '+E('Random','عشوائي'))}${WL.ar.map((_,i)=>opt(i,esc(cat(i)))).join('')}</select>
       <select id="ns" ${pairs?'hidden':''}>${Array.from({length:max},(_,i)=>opt(i+1,(i+1)+' 🕵️')).join('')}</select>
       <button id="start" ${p.length<3?'disabled':''}>${p.length<3?T('محتاجين 3 على الأقل','Need 3 players'):T('ابدأ','Start Game')}</button>`}
@@ -276,7 +280,7 @@ async function start(){
     spies=teams[Math.random()*teams.length|0];
     order=[0,1,2].flatMap(k=>teams.map(t=>t[k]).filter(Boolean));
   }else spies=shuffle(p).slice(0,n);
-  const civ=room.state?.sr&&mode==='solo'&&p.length>=4?shuffle(p.filter(u=>!spies.includes(u))):[],rid=Date.now();
+  const civ=(room.state?.sr??1)&&mode==='solo'&&p.length>=4?shuffle(p.filter(u=>!spies.includes(u))):[],rid=Date.now();
   const roles={};p.forEach(u=>roles[u]=spies.includes(u)?{spy:true}:{spy:false,w});
   const cr=civ.length?deal(civ,spies,p):{},who=r=>Object.keys(cr).find(u=>cr[u].r===r)||null;
   Object.entries(cr).forEach(([u,x])=>{Object.assign(roles[u],x,{rid});if(x.r==='scout')roles[u].sp=spies});
