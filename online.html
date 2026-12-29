@@ -74,7 +74,7 @@ function watch(){
   off=[D.onValue(R('rooms/'+code),s=>{room=s.val()||{};draw()},fail),
        D.onValue(R(`roles/${code}/${uid}`),s=>{role=s.val();draw()},fail)];
 }
-async function leave(){off.forEach(f=>f());clearInterval(tick);await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;home()}
+async function leave(){off.forEach(f=>f());clearInterval(tick);await D.remove(R(`rooms/${code}/players/${uid}`));sessionStorage.removeItem('code');code=null;box.hidden=true;home()}
 
 const AV=['🦊','🐼','🐸','🦁','🐵','🐯','🐨','🐰','🐻','🐷','🐮','🐙'];
 const Q=(a,e)=>lang==='ar'?a:T(a,e);
@@ -88,7 +88,7 @@ const E=(en,ar)=>lang==='ar'?ar:(DATA.T(lang,en)||en);
 const SP=()=>R(`rooms/${code}/state`);
 const save=s=>D.set(SP(),s);
 const secret=async()=>(await D.get(R('secret/'+code))).val();
-const lobby=(x={})=>{const s=room.state||{};return{phase:'lobby',max:s.max||12,mode:s.mode||'solo',mins:s.mins??3,sr:s.sr||false,scores:s.scores||null,...x}};
+const lobby=(x={})=>{const s=room.state||{};return{phase:'lobby',max:s.max||12,mode:s.mode||'solo',mins:s.mins??3,sr:s.sr||false,chat:s.chat||0,scores:s.scores||null,...x}};
 const units=()=>room.state?.mode==='pairs'?teamsNow():ids().map(u=>({id:u,m:[u]}));
 const isOut=u=>(room.state?.out||[]).includes(u);
 const active=()=>units().filter(u=>!isOut(u.id));
@@ -172,6 +172,24 @@ function runTimer(){
 }
 const timeText=end=>!end?'♾️':end>now()?'⏱️ '+clock(end-now()):'⏰ '+E("Time's up, vote!",'الوقت خلص، صوّتوا!');
 
+const CH={"ar": ["مكالمة صوتية", "شات كتابة", "اكتب رسالتك…", "ابعت"], "en": ["Voice call", "Text chat", "Type a message…", "Send"], "es": ["Llamada de voz", "Chat escrito", "Escribe un mensaje…", "Enviar"], "ko": ["음성 통화", "채팅", "메시지 입력…", "보내기"], "ja": ["音声通話", "チャット", "メッセージを入力…", "送信"], "fr": ["Appel vocal", "Chat écrit", "Écris un message…", "Envoyer"], "de": ["Sprachanruf", "Textchat", "Nachricht schreiben…", "Senden"], "it": ["Chiamata vocale", "Chat scritta", "Scrivi un messaggio…", "Invia"], "tr": ["Sesli arama", "Yazılı sohbet", "Mesaj yaz…", "Gönder"], "zh": ["语音通话", "文字聊天", "输入消息…", "发送"], "tw": ["語音通話", "文字聊天", "輸入訊息…", "傳送"], "ru": ["Голосовой звонок", "Текстовый чат", "Напишите сообщение…", "Отправить"], "pt": ["Chamada de voz", "Chat de texto", "Digite uma mensagem…", "Enviar"], "nl": ["Spraakoproep", "Tekstchat", "Typ een bericht…", "Stuur"], "sv": ["Röstsamtal", "Textchatt", "Skriv ett meddelande…", "Skicka"], "pl": ["Rozmowa głosowa", "Czat tekstowy", "Napisz wiadomość…", "Wyślij"]};
+const box=document.createElement('section');box.hidden=true;
+box.innerHTML='<div id="log" class="card" style="height:220px;overflow-y:auto;text-align:start"></div><div id="bar" style="display:flex;gap:8px"><input id="msg" maxlength="120" dir="auto" style="flex:1;min-width:0"><button id="send" style="width:auto;padding-inline:18px"></button></div>';
+box.style.cssText='max-width:440px;margin:auto;padding:0 16px 24px';app.after(box);
+const msg=box.querySelector('#msg'),send=box.querySelector('#send'),log=box.querySelector('#log');
+async function say(){const t=msg.value.trim();if(!t)return;msg.value='';
+  try{await D.set(R(`rooms/${code}/players/${uid}/chat/${Math.round(now())}`),{t,r:room.state.rid})}catch(e){console.error(e);msg.value=t;alert(e.message)}}
+send.onclick=say;msg.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)say()};
+function drawChat(){
+  const st=room.state||{};
+  box.hidden=!(code&&st.chat&&role&&ids().includes(uid)&&['play','meet','ejected','vote'].includes(st.phase));
+  if(box.hidden)return;
+  const all=ids().flatMap(u=>Object.entries(room.players[u].chat||{}).filter(([,m])=>m.r===st.rid).map(([k,m])=>({u,k:+k,t:m.t}))).sort((a,b)=>a.k-b.k);
+  const h=all.map(m=>`<div><b>${nm(m.u)}:</b> <bdi>${esc(m.t)}</bdi></div>`).join('');
+  if(log.innerHTML!==h){log.innerHTML=h;log.scrollTop=log.scrollHeight}
+  msg.placeholder=CH[lang][2];send.textContent=CH[lang][3];
+  const me=mine();box.querySelector('#bar').style.display=me&&isOut(me.id)?'none':'flex';
+}
 function draw(){
   const st=room.state||{phase:'lobby'},p=ids(),host=isHost(),ph=st.phase;
   const who=u=>`<div class="who">${AV[p.indexOf(u)%AV.length]} ${nm(u)}</div>`;
@@ -182,6 +200,7 @@ function draw(){
     h+=`<p>👥 ${esc(DATA.T(lang,'Players')||'Players')}: ${p.length}/${st.max||12}</p>`;
     if(host){const max=Math.max(1,Math.floor(p.length/3)),pairs=st.mode==='pairs'&&p.length>=6;
       const opt=(v,l,sel,dis)=>`<option value="${v}" ${sel?'selected':''} ${dis?'disabled':''}>${l}</option>`;
+      h+=`<select id="chat">${opt(0,'🎙️ '+CH[lang][0],!st.chat)}${opt(1,'💬 '+CH[lang][1],st.chat)}</select>`;
       h+=`<select id="mode">${opt('solo','👤 '+Q('فردي','Solo'))}${opt('pairs','👥 '+Q('تيم (اتنين مع بعض)','Pairs')+(p.length<6?' (6+)':''),pairs,p.length<6)}</select>
       <select id="max">${[6,8,10,12,15,20,25,30].map(x=>opt(x,'👥 '+x,x===(st.max||12),x<p.length)).join('')}</select>
       <select id="mins">${[2,3,5,0].map(x=>opt(x,'⏱️ '+(x?x+' '+E('min','دقايق'):E('Off','من غير وقت')),x===(st.mins??3))).join('')}</select>
@@ -230,9 +249,9 @@ function draw(){
     }
   }
   app.innerHTML=h+btn('leave',T('اخرج','Leave'),'alt');
-  runTimer();
+  runTimer();drawChat();
   on('leave',leave);on('start',start);
-  for(const id of ['mode','max','mins','sr']){const el=document.getElementById(id);if(el)el.onchange=()=>save(lobby({[id]:id==='mode'?el.value:+el.value})).catch(fail)}
+  for(const id of ['chat','mode','max','mins','sr']){const el=document.getElementById(id);if(el)el.onchange=()=>save(lobby({[id]:id==='mode'?el.value:+el.value})).catch(fail)}
   on('next',()=>{const o=turns(),q=(st.q||0)+1;let pair=null;
     if(q>=o.length){const s=shuffle(o),t=units().find(u=>u.m.includes(s[0]));pair=[s[0],s.slice(1).find(x=>!t.m.includes(x))||s[1]]}
     return save({...st,q,pair})});
@@ -287,7 +306,7 @@ async function start(){
   Object.entries(cr).forEach(([u,x])=>{Object.assign(roles[u],x,{rid});if(x.r==='scout')roles[u].sp=spies});
   await D.set(R('secret/'+code),{w,spies,doc:who('doc'),mayor:who('mayor'),jester:who('jester'),cr});
   await D.set(R('roles/'+code),roles);
-  await D.update(R('rooms/'+code),{votes:null,state:lobby({phase:'play',cat:i,q:0,order,mode,mins,teams,end:mins?now()+mins*60000:0})});
+  await D.update(R('rooms/'+code),{votes:null,state:lobby({phase:'play',rid,cat:i,q:0,order,mode,mins,teams,end:mins?now()+mins*60000:0})});
 }
 if(db&&uid){code?watch():home()}
 </script></body></html>
