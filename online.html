@@ -50,11 +50,12 @@ const isHost=()=>room.host===uid;
 function on(id,f){const el=document.getElementById(id);if(el)el.onclick=()=>Promise.resolve(f()).catch(fail)}
 
 const PB={"ar": ["انسخ الكود", "اتنسخ", "أوضة خاصة", "أوضة عامة", "الأوض العامة", "مفيش أوض عامة دلوقتي"], "en": ["Copy code", "Copied", "Private room", "Public room", "Public rooms", "No public rooms right now"], "es": ["Copiar código", "Copiado", "Sala privada", "Sala pública", "Salas públicas", "No hay salas públicas ahora"], "ko": ["코드 복사", "복사됨", "비공개 방", "공개 방", "공개 방 목록", "지금은 공개 방이 없어요"], "ja": ["コードをコピー", "コピーしました", "非公開の部屋", "公開の部屋", "公開中の部屋", "今は公開中の部屋がありません"], "fr": ["Copier le code", "Copié", "Salon privé", "Salon public", "Salons publics", "Aucun salon public pour le moment"], "de": ["Code kopieren", "Kopiert", "Privater Raum", "Öffentlicher Raum", "Öffentliche Räume", "Gerade keine öffentlichen Räume"], "it": ["Copia codice", "Copiato", "Stanza privata", "Stanza pubblica", "Stanze pubbliche", "Nessuna stanza pubblica al momento"], "tr": ["Kodu kopyala", "Kopyalandı", "Özel oda", "Herkese açık oda", "Açık odalar", "Şu an açık oda yok"], "zh": ["复制代码", "已复制", "私人房间", "公开房间", "公开房间列表", "暂时没有公开房间"], "tw": ["複製程式碼", "已複製", "私人房間", "公開房間", "公開房間列表", "目前沒有公開房間"], "ru": ["Копировать код", "Скопировано", "Закрытая комната", "Открытая комната", "Открытые комнаты", "Сейчас нет открытых комнат"], "pt": ["Copiar código", "Copiado", "Sala privada", "Sala pública", "Salas públicas", "Nenhuma sala pública agora"], "nl": ["Code kopiëren", "Gekopieerd", "Privékamer", "Openbare kamer", "Openbare kamers", "Nu geen openbare kamers"], "sv": ["Kopiera koden", "Kopierad", "Privat rum", "Öppet rum", "Öppna rum", "Inga öppna rum just nu"], "pl": ["Kopiuj kod", "Skopiowano", "Pokój prywatny", "Pokój publiczny", "Pokoje publiczne", "Brak publicznych pokoi"]};
-let pubOff=null,pubLast='';
+let pubOff=null,pubLast='',pubLang='';
+const rlName=l=>DATA.LANGS[l]?DATA.FLAGS[l]+' '+DATA.LANGS[l]:'';
 function syncPub(){
   if(!code||!isHost())return;
   const st=room.state||{},n=ids().length;
-  const v=st.pub&&(st.phase||'lobby')==='lobby'&&n<(st.max||12)?{name:room.players?.[uid]?.name||'?',n,max:st.max||12}:null;
+  const v=st.pub&&(st.phase||'lobby')==='lobby'&&n<(st.max||12)?{name:room.players?.[uid]?.name||'?',n,max:st.max||12,l:st.rl||lang}:null;
   const key=code+JSON.stringify(v);if(key===pubLast)return;pubLast=key;
   const r=R('public/'+code);
   (v?D.onDisconnect(r).remove().then(()=>D.set(r,v)):D.remove(r)).catch(e=>console.error(e));
@@ -66,23 +67,27 @@ function home(msg=''){
   <input id="c" maxlength="5" dir="ltr" placeholder="${T('كود الأوضة','Room code')}">
   <button class="alt" id="join">${T('ادخل بالكود','Join')}</button>
   <select id="lg">${Object.entries(DATA.LANGS).map(([k,v])=>`<option value="${k}" ${k===lang?'selected':''}>${DATA.FLAGS[k]} ${v}</option>`).join('')}</select>
-  <h2>🌍 ${PB[lang][4]}</h2><div id="pub" class="card">${PB[lang][5]}</div>
+  <h2>🌍 ${PB[lang][4]}</h2><select id="pf"><option value="">🌐 ${PB[lang][4]}</option>${Object.keys(DATA.LANGS).map(k=>`<option value="${k}" ${k===pubLang?'selected':''}>${rlName(k)}</option>`).join('')}</select>
+  <div id="pub" class="card">${PB[lang][5]}</div>
   <p><a href="index.html">${T('اللعب على موبايل واحد','One-phone mode')}</a></p>`;
   const name=()=>{const v=document.getElementById('n').value.trim();if(v)localStorage.setItem('oname',v);return v};
   document.getElementById('lg').onchange=e=>{const v=document.getElementById('n').value;localStorage.setItem('oname',v);setLang(e.target.value);home()};
   on('make',async()=>{const n=name();if(!n)return;
     const c=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-    await D.set(R(`rooms/${c}/host`),uid);await enter(c,n)});
+    await D.set(R(`rooms/${c}/host`),uid);await D.set(R(`rooms/${c}/state`),{phase:'lobby',rl:lang});await enter(c,n)});
   const join=async c=>{const n=name();if(!n)return document.getElementById('n').focus();if(!/^[A-Z0-9]{5}$/.test(c))return;
     const s=(await D.get(R('rooms/'+c))).val();
     if(!s?.host)return home(T('الكود ده مش موجود','Room not found'));
     if(Object.keys(s.players||{}).length>=(s.state?.max||12)&&!s.players?.[uid])return home(T('الأوضة مليانة','Room is full'));
     await enter(c,n)};
   on('join',()=>join(document.getElementById('c').value.trim().toUpperCase()));
-  pubOff?.();pubOff=D.onValue(R('public'),snap=>{const el=document.getElementById('pub');if(!el)return;
-    const l=Object.entries(snap.val()||{}).filter(([,r])=>r.n<r.max);
-    el.innerHTML=l.length?l.map(([c,r])=>`<button class="alt" data-room="${esc(c)}">${esc(r.name)} · 👥 <bdi>${+r.n}/${+r.max}</bdi></button>`).join(''):PB[lang][5];
-    el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>join(b.dataset.room).catch(fail))},e=>console.error(e));
+  let rooms={};
+  const list=()=>{const el=document.getElementById('pub');if(!el)return;
+    const l=Object.entries(rooms).filter(([,r])=>r.n<r.max&&(!pubLang||r.l===pubLang)).sort((a,b)=>(b[1].l===lang)-(a[1].l===lang));
+    el.innerHTML=l.length?l.map(([c,r])=>`<button class="alt" data-room="${esc(c)}">${rlName(r.l)} · ${esc(r.name)} · 👥 <bdi>${+r.n}/${+r.max}</bdi></button>`).join(''):PB[lang][5];
+    el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>join(b.dataset.room).catch(fail))};
+  document.getElementById('pf').onchange=e=>{pubLang=e.target.value;list()};
+  pubOff?.();pubOff=D.onValue(R('public'),snap=>{rooms=snap.val()||{};list()},e=>console.error(e));
 }
 async function enter(c,n){pubOff?.();pubOff=null;code=c;sessionStorage.setItem('code',c);await D.set(R(`rooms/${c}/players/${uid}`),{name:n});watch()}
 function watch(){
@@ -104,7 +109,7 @@ const E=(en,ar)=>lang==='ar'?ar:(DATA.T(lang,en)||en);
 const SP=()=>R(`rooms/${code}/state`);
 const save=s=>D.set(SP(),s);
 const secret=async()=>(await D.get(R('secret/'+code))).val();
-const lobby=(x={})=>{const s=room.state||{};return{phase:'lobby',max:s.max||12,mode:s.mode||'solo',mins:s.mins??3,sr:s.sr||false,chat:s.pub?1:s.chat||0,pub:s.pub||0,scores:s.scores||null,...x}};
+const lobby=(x={})=>{const s=room.state||{};return{phase:'lobby',max:s.max||12,mode:s.mode||'solo',mins:s.mins??3,sr:s.sr||false,chat:s.pub?1:s.chat||0,rl:s.rl||lang,pub:s.pub||0,scores:s.scores||null,...x}};
 const units=()=>room.state?.mode==='pairs'?teamsNow():ids().map(u=>({id:u,m:[u]}));
 const isOut=u=>(room.state?.out||[]).includes(u);
 const active=()=>units().filter(u=>!isOut(u.id));
@@ -196,26 +201,29 @@ const msg=box.querySelector('#msg'),send=box.querySelector('#send'),log=box.quer
 async function say(){const t=msg.value.trim();if(!t)return;msg.value='';
   try{await D.set(R(`rooms/${code}/players/${uid}/chat/${Math.round(now())}`),{t,r:room.state.rid})}catch(e){console.error(e);msg.value=t;alert(e.message)}}
 send.onclick=say;msg.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)say()};
+log.onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;
+  try{await navigator.clipboard.writeText(b.parentNode.querySelector('bdi').textContent);b.textContent='✅';setTimeout(()=>b.textContent='📋',1000)}catch(x){console.error(x)}};
 function drawChat(){
   const st=room.state||{};
   box.hidden=!(code&&st.chat&&role&&ids().includes(uid)&&['play','meet','ejected','vote'].includes(st.phase));
   if(box.hidden)return;
   const all=ids().flatMap(u=>Object.entries(room.players[u].chat||{}).filter(([,m])=>m.r===st.rid).map(([k,m])=>({u,k:+k,t:m.t}))).sort((a,b)=>a.k-b.k);
-  const h=all.map(m=>`<div><b>${nm(m.u)}:</b> <bdi>${esc(m.t)}</bdi></div>`).join('');
+  const h=all.map(m=>`<div style="display:flex;gap:6px;align-items:center"><b>${nm(m.u)}:</b><bdi style="flex:1;min-width:0;overflow-wrap:anywhere;user-select:text">${esc(m.t)}</bdi><button data-c aria-label="copy" style="width:auto;margin:2px 0;padding:4px 8px;background:none;box-shadow:none">📋</button></div>`).join('');
   if(log.innerHTML!==h){log.innerHTML=h;log.scrollTop=log.scrollHeight}
-  msg.placeholder=CH[lang][2];send.textContent=CH[lang][3];
+  msg.placeholder=(st.rl?rlName(st.rl)+' · ':'')+CH[lang][2];send.textContent=CH[lang][3];
   const me=mine();box.querySelector('#bar').style.display=me&&isOut(me.id)?'none':'flex';
 }
 function draw(){
   const st=room.state||{phase:'lobby'},p=ids(),host=isHost(),ph=st.phase;
   const who=u=>`<div class="who">${AV[p.indexOf(u)%AV.length]} ${nm(u)}</div>`;
   const champs=()=>{const s=st.scores||{},m=Math.max(0,...p.map(u=>s[u]||0));return m>=500?p.filter(u=>s[u]===m):[]};
-  let h=`<p dir="ltr" class="big" style="user-select:all">${esc(code)}</p>`+btn('copy','📋 '+PB[lang][0],'alt');
+  let h=`<p dir="ltr" class="big" style="user-select:all">${esc(code)}</p>`+btn('copy','📋 '+PB[lang][0],'alt')+(st.rl?`<p><b>${rlName(st.rl)}</b></p>`:'');
   if(ph==='lobby'){
     h+=`<p>${T('ابعت الكود لصحابك','Share this code')}</p>`+card(p.map(u=>`<div>${nm(u)}${u===room.host?' 👑':''}${st.scores?.[u]?` — ${st.scores[u]}`:''}</div>`).join(''));
     h+=`<p>👥 ${esc(DATA.T(lang,'Players')||'Players')}: ${p.length}/${st.max||12}</p>`;
     if(host){const max=Math.max(1,Math.floor(p.length/3)),pairs=st.mode==='pairs'&&p.length>=6;
       const opt=(v,l,sel,dis)=>`<option value="${v}" ${sel?'selected':''} ${dis?'disabled':''}>${l}</option>`;
+      h+=`<select id="rl">${Object.keys(DATA.LANGS).map(k=>opt(k,rlName(k),k===(st.rl||lang))).join('')}</select>`;
       h+=`<select id="pub">${opt(0,'🔒 '+PB[lang][2],!st.pub)}${opt(1,'🌍 '+PB[lang][3],st.pub)}</select>`;
       h+=`<select id="chat" ${st.pub?'hidden':''}>${opt(0,'🎙️ '+CH[lang][0],!st.chat)}${opt(1,'💬 '+CH[lang][1],st.chat)}</select>`;
       h+=`<select id="mode">${opt('solo','👤 '+Q('فردي','Solo'))}${opt('pairs','👥 '+Q('تيم (اتنين مع بعض)','Pairs')+(p.length<6?' (6+)':''),pairs,p.length<6)}</select>
@@ -269,7 +277,7 @@ function draw(){
   runTimer();drawChat();syncPub();
   on('copy',async()=>{try{await navigator.clipboard.writeText(code);document.getElementById('copy').textContent='✅ '+PB[lang][1]}catch(e){console.error(e)}});
   on('leave',leave);on('start',start);
-  for(const id of ['pub','chat','mode','max','mins','sr']){const el=document.getElementById(id);if(el)el.onchange=()=>save(lobby({[id]:id==='mode'?el.value:+el.value})).catch(fail)}
+  for(const id of ['rl','pub','chat','mode','max','mins','sr']){const el=document.getElementById(id);if(el)el.onchange=()=>save(lobby({[id]:id==='mode'||id==='rl'?el.value:+el.value})).catch(fail)}
   on('next',()=>{const o=turns(),q=(st.q||0)+1;let pair=null;
     if(q>=o.length){const s=shuffle(o),t=units().find(u=>u.m.includes(s[0]));pair=[s[0],s.slice(1).find(x=>!t.m.includes(x))||s[1]]}
     return save({...st,q,pair})});
